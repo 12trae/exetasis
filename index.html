@@ -1,13 +1,322 @@
-<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050608"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Εξάσκηση για την πιστοποίηση ΕΠΑ.Σ. ψυκτικών"><title>ΕΟΠΠΕΠ Ψυκτικοί · Εξάσκηση</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"><script defer src="questions.js"></script><script defer src="app.js"></script></head><body><main>
-<div class="topline"><div class="brand"><div class="brand-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10.5l4.1-1.1-1.1-4.1M20.5 13.5l-4.1 1.1 1.1 4.1M3.5 13.5l4.1 1.1-1.1 4.1M20.5 10.5l-4.1-1.1 1.1-4.1"/></svg></div><div class="brand-text">ΕΟΠΠΕΠ · ΨΥΚΤΙΚΟΙ<span>ΕΠΑ.Σ. Μαθητείας ΔΥΠΑ · Επίπεδο 3</span></div></div><span class="version">ΕΞΑΣΚΗΣΗ / 2.0</span></div>
-<nav id="tabs" class="tabs" aria-label="Κύρια πλοήγηση"><button data-page="home" class="current"><span class="tabicon" data-icon="home"></span>Αρχική</button><button data-page="practice"><span class="tabicon" data-icon="book"></span>Μελέτη</button><button data-page="bank"><span class="tabicon" data-icon="grid"></span>Θέματα</button><button data-page="stats"><span class="tabicon" data-icon="chart"></span>Πρόοδος</button><button data-page="settings"><span class="tabicon" data-icon="settings"></span>Ρυθμίσεις</button></nav>
-<div id="notice" class="notice hidden" role="status"></div>
-<section id="home" class="page"><div class="hero card"><div class="hero-copy"><span class="eyebrow">ΠΙΣΤΟΠΟΙΗΣΗ / ΨΥΞΗ &amp; ΚΛΙΜΑΤΙΣΜΟΣ</span><h1>Προετοιμάσου<br>για την επιτυχία<span class="accent">.</span></h1><p class="muted">Η επίσημη τράπεζα θεμάτων, σε ένα ανεπίσημο εργαλείο μελέτης. Εξασκήσου με τον δικό σου ρυθμό.</p><div class="row"><button id="start" class="primary hero-action">Έναρξη εξέτασης <span aria-hidden="true">→</span></button><button id="resume" class="hidden">Συνέχιση προηγούμενης</button></div><p id="resume-note" class="muted small"></p></div><div class="hero-metrics"><div class="metric"><b>40</b><span>θέματα ανά εξέταση</span></div><div class="metric"><b>120′</b><span>διαθέσιμος χρόνος</span></div><div class="metric"><b>10<span class="unit">/20</span></b><span>βάση επιτυχίας</span></div></div></div>
-<div class="sectionhead"><h2>Εξάσκηση</h2><span class="muted">200 θέματα · Απεριόριστες επαναλήψεις</span></div><div class="modegrid"><button class="modecard" data-mode="study"><span class="modeicon" data-icon="book"></span><strong>Λειτουργία μελέτης</strong><span>Άμεση ανατροφοδότηση, χωρίς χρόνο</span><span class="arrow">↗</span></button><button class="modecard" data-mode="quick"><span class="modeicon" data-icon="bolt"></span><strong>Γρήγορο τεστ</strong><span>10, 20 ή 30 τυχαία θέματα</span><span class="arrow">↗</span></button><button class="modecard" data-mode="mistakes"><span class="modeicon" data-icon="target"></span><strong>Τα λάθη μου</strong><span id="home-mistakes">Στοχευμένη επανάληψη</span><span class="arrow">↗</span></button><button class="modecard" data-page="bank"><span class="modeicon" data-icon="grid"></span><strong>Τράπεζα θεμάτων</strong><span>Περιήγηση σε όλα τα θέματα</span><span class="arrow">↗</span></button></div><div class="card home-progress"><div class="row between"><h2>Η πρόοδός μου</h2><button data-page="stats">Αναλυτικά →</button></div><div id="home-stats" class="stats"></div><progress id="home-coverage" max="200" value="0"></progress><p id="home-coverage-text" class="muted small"></p></div><div class="card rules"><h2>Κανόνες εξέτασης</h2><p>30 θεωρητικές και 10 πρακτικές ερωτήσεις. Κάθε κατεύθυνση έχει βαρύτητα 50%. Οι λύσεις εμφανίζονται μετά την υποβολή.</p><details style="margin-top:18px"><summary>Πώς υπολογίζεται ο βαθμός;</summary><p>Θεωρία: 1 μονάδα ανά πλήρως σωστό θέμα, μέγιστο 30. Πρακτική: έως 5 μονάδες ανά θέμα, μέγιστο 50. Στις πρακτικές αντιστοιχίσεις και πολλαπλές σωστές απαντήσεις εφαρμόζεται αναλογική βαθμολόγηση. Κάθε μέρος ανάγεται στο 20 και ο τελικός βαθμός είναι ο μέσος όρος τους. Η επιτυχία απαιτεί τουλάχιστον 10/20 πριν τη στρογγυλοποίηση.</p><p>Η προσομοίωση εφαρμόζει μηδενισμό σε πολλαπλή επιλογή με περισσότερες επιλογές από τις απαιτούμενες (συντηρητική παραδοχή, δεν βρέθηκε ρητός κανόνας για επιπλέον επιλογές). Η σειρά των επιλογών και οι λύσεις παραμένουν όπως στο PDF, ακόμη και αν υπάρχει τεχνική ασάφεια. Η κλήρωση γίνεται χωριστά για κάθε κατεύθυνση, χωρίς πρόσθετες ποσοστώσεις ανά τύπο.</p><p>Πηγές: <a href="https://edu.klimaka.gr/sxoleia/epaggelmatika/3634-systhma-pistopoihshs-apofoitwn-epa-dypa" target="_blank" rel="noopener">ΚΥΑ 51/Κ6, ΦΕΚ Β΄ 1/2.1.2024</a> (άρθρα 12–14, 18), <a href="https://dev-eoppep.aws.eoppep.gr/wp-content/uploads/odigies_epas_2024b.pdf" target="_blank" rel="noopener">Οδηγίες ΕΟΠΠΕΠ 2024</a> (σελ. 3–5). Η αναγωγή της πρακτικής βαθμολογίας στο 20 εξασφαλίζει την προβλεπόμενη ισοβαρή συμμετοχή. Οι νεότερες οδηγίες 2026 σε DOC δεν ήταν προσβάσιμες για έλεγχο.</p></details></div></section>
-<section id="practice" class="page hidden"><div class="sectionhead"><div><span class="eyebrow">ΕΞΑΣΚΗΣΗ / ΕΠΙΛΟΓΗ</span><h1>Μελέτη</h1></div></div><div class="card"><h2>Δημιουργία συνεδρίας</h2><div class="formgrid"><label>Τρόπος<select id="mode"><option value="study">Μελέτη — άμεση διόρθωση</option><option value="quick">Γρήγορο τεστ — διόρθωση στο τέλος</option><option value="mistakes">Εξάσκηση λαθών</option><option value="bookmarks">Αποθηκευμένα θέματα</option></select></label><label>Αριθμός θεμάτων<select id="amount"><option>10</option><option selected>20</option><option>30</option><option value="all">Όλα τα διαθέσιμα</option></select></label><label>Κατεύθυνση<select id="direction"><option value="all">Όλες</option><option value="T">Θεωρητική</option><option value="P">Πρακτική</option></select></label><label>Θεματική ενότητα<select id="topic"></select></label><label>Τύπος ερώτησης<select id="kind"><option value="all">Όλοι</option><option value="mc">Πολλαπλής επιλογής</option><option value="tf">Σωστό / Λάθος</option><option value="match">Αντιστοίχιση</option></select></label></div><p id="practice-count" class="muted"></p><button id="start-practice" class="primary">Έναρξη εξάσκησης →</button><p class="muted small">Οι θεματικές ενότητες είναι βοηθητική ταξινόμηση, όχι επίσημη κατανομή της εξέτασης.</p></div></section>
-<section id="exam" class="page hidden"><div class="bar"><div class="row between"><div><span class="eyebrow" id="session-label"></span><b id="count"></b></div><span id="timer" class="timer" aria-label="Χρόνος που απομένει">02:00:00</span><button id="submit" class="primary">Υποβολή</button></div><progress id="progress" max="40" value="0"></progress></div><div class="card question-card"><div class="row between"><strong id="qtitle"></strong><span class="muted" id="type"></span></div><div id="question" class="images"></div><div id="answers"></div><div id="feedback" class="feedback hidden" aria-live="polite"></div><button id="check-answer" class="primary hidden">Έλεγχος απάντησης</button><div class="row between utility"><button id="clear">Καθαρισμός</button><button id="flag" aria-pressed="false">⚑ Επανέλεγχος</button><button id="bookmark" aria-pressed="false">☆ Αποθήκευση</button><span class="muted" id="points"></span><button id="paper-exam" class="paper-mini" aria-pressed="false">Αρχικά χρώματα PDF</button></div><hr><div class="row between"><button id="prev">← Προηγούμενη</button><button id="next" class="primary">Επόμενη →</button></div></div><div class="card navcard"><div class="row between"><strong>Ερωτήσεις</strong><span class="muted">Μπλε: απαντημένες · Χρυσό: επανέλεγχος</span></div><div id="nav" class="nav"></div><div class="navlegend"><span>▰ Πρακτική: χρυσή πάνω γραμμή</span></div><button id="pause" class="wide">Αποθήκευση &amp; έξοδος</button><p class="muted small" id="pause-note">Ο χρόνος της εξέτασης συνεχίζει.</p></div></section>
-<section id="results" class="page hidden"><div class="card"><span class="eyebrow" id="result-mode"></span><h1 id="resulttitle"></h1><div class="stats"><div class="stat"><b id="grade"></b><span id="grade-label">τελικός /20</span></div><div class="stat"><b id="pct"></b>ποσοστό</div><div class="stat"><b id="correct"></b>πλήρως σωστά</div></div><p id="breakdown"></p><p id="detail" class="muted"></p><div class="row"><button id="restart" class="primary">Νέα εξέταση</button><button id="homebutton">Αρχική</button><button data-page="stats">Πρόοδος</button></div></div><div class="card"><div class="row between"><h2>Αναλυτικές απαντήσεις</h2><label><input id="wrongonly" type="checkbox" checked> Μόνο μη πλήρως σωστές</label></div><div id="review"></div></div></section>
-<section id="bank" class="page hidden"><div class="sectionhead"><div><span class="eyebrow">ΒΙΒΛΙΟΘΗΚΗ / 200 ΘΕΜΑΤΑ</span><h1>Τράπεζα θεμάτων</h1></div></div><div class="card"><div class="formgrid"><label>Κατεύθυνση<select id="bank-dir"><option value="all">Όλες</option><option value="T">Θεωρητική</option><option value="P">Πρακτική</option></select></label><label>Θεματική<select id="bank-topic"></select></label><label>Τύπος<select id="bank-kind"><option value="all">Όλοι</option><option value="mc">Πολλαπλής επιλογής</option><option value="tf">Σωστό / Λάθος</option><option value="match">Αντιστοίχιση</option></select></label><label>Κατάσταση<select id="bank-state"><option value="all">Όλα</option><option value="saved">Αποθηκευμένα</option><option value="wrong">Προς επανάληψη</option><option value="new">Αδιάβαστα</option><option value="mastered">Κατακτημένα</option></select></label><label>Αριθμός PDF<input id="bank-search" inputmode="numeric" placeholder="π.χ. 74"></label></div><p id="bank-count" class="muted"></p><div id="bank-list"></div><div class="row between"><button id="bank-prev">← Προηγούμενη</button><span id="bank-page"></span><button id="bank-next">Επόμενη →</button></div></div></section>
-<section id="stats" class="page hidden"><div class="sectionhead"><div><span class="eyebrow">ΠΡΟΣΩΠΙΚΑ ΔΕΔΟΜΕΝΑ / ΣΥΣΚΕΥΗ</span><h1>Η πρόοδός μου</h1></div></div><div id="stats-metrics" class="metricgrid"></div><div class="dashboard-grid"><div class="card"><h2>Εξέλιξη βαθμολογίας</h2><p class="muted small">Οι τελευταίες 20 επίσημες προσομοιώσεις.</p><div id="chart"></div></div><div class="card"><h2>Κατάσταση γνώσεων</h2><div id="mastery"></div><p class="muted small">Κατακτημένη: 3 συνεχόμενες πλήρως σωστές απαντήσεις. Λάθη: η τελευταία προσπάθεια δεν ήταν πλήρως σωστή. Οι κενές απαντήσεις δεν μετρούν ως προσπάθεια.</p></div></div><div class="card"><h2>Ανά θεματική ενότητα</h2><div id="topic-stats"></div></div><div class="card"><h2>Ιστορικό</h2><p class="muted small">Έως 100 τελευταίες ολοκληρωμένες συνεδρίες, στην παρούσα συσκευή.</p><div id="history"></div></div></section>
-<section id="settings" class="page hidden"><div class="sectionhead"><div><span class="eyebrow">ΠΡΟΣΑΡΜΟΓΗ / ΑΠΟΘΗΚΕΥΣΗ</span><h1>Ρυθμίσεις</h1></div></div><div class="card"><h2>Εμφάνιση &amp; χειρισμός</h2><div class="setting"><div><strong>Πρωτότυπα χρώματα PDF</strong><p>Φωτεινό χαρτί και αρχικά χρώματα διαγραμμάτων.</p></div><input id="paper-original" type="checkbox" aria-label="Πρωτότυπα χρώματα PDF"></div><div class="setting"><div><strong>Εικόνες</strong><p>Πλάτος στην επιφάνεια εργασίας. Στο κινητό γεμίζουν την οθόνη· πάτησε για μεγέθυνση.</p></div><select id="image-size"><option value="normal">Κανονικό</option><option value="large">Μεγάλο</option></select></div><div class="setting"><div><strong>Μειωμένα εφέ</strong><p>Απενεργοποίηση blur και glow σε πιο αργές συσκευές.</p></div><input id="low-effects" type="checkbox" aria-label="Μειωμένα εφέ"></div><div class="setting"><div><strong>Απτική ανάδραση</strong><p>Σύντομη δόνηση κατά την επιλογή, όπου υποστηρίζεται.</p></div><input id="haptic" type="checkbox" aria-label="Απτική ανάδραση"></div><div class="setting"><div><strong>Πλήρης οθόνη</strong><p>Εάν υποστηρίζεται από τον browser.</p></div><button id="fullscreen">Πλήρης οθόνη</button></div><p class="muted small">Πληκτρολόγιο: ←/→ προηγούμενη/επόμενη, 1–4 επιλογές, F επανέλεγχος, B αποθήκευση. Δεν ενεργοποιούνται μέσα σε πεδία εισαγωγής ή στον μεγεθυντή.</p></div><div class="card"><h2>Εγκατάσταση &amp; εκτός σύνδεσης</h2><p id="offline-state" role="status" class="muted">Έλεγχος υποστήριξης…</p><button id="install">Εγκατάσταση εφαρμογής</button><p class="muted small">iPhone: Safari → Κοινή χρήση → Προσθήκη στην οθόνη Αφετηρίας. Η αποθήκευση εκτός σύνδεσης απαιτεί μία πλήρη φόρτωση μέσω HTTPS.</p></div><div class="card"><h2>Δεδομένα συσκευής</h2><p class="muted">Τα στατιστικά και οι απαντήσεις μένουν στον browser. Δεν υπάρχει λογαριασμός ή αποστολή αποτελεσμάτων. Η διαγραφή δεδομένων του browser μπορεί να τα αφαιρέσει.</p><div class="row"><button id="export">Εξαγωγή προόδου</button><button id="import">Εισαγωγή προόδου</button><input id="import-file" type="file" accept="application/json,.json" hidden><button id="reset" class="danger-button">Διαγραφή δεδομένων</button></div></div></section>
-<footer><strong>ΕΟΠΠΕΠ Ψυκτικοί · v2.0</strong><br>Ανεπίσημη εφαρμογή εξάσκησης. Πηγή: «Τεχνίτης Ψυκτικών και Κλιματιστικών Έργων», 60 σελίδες. Οι λύσεις του PDF διατηρούνται αυτούσιες. Δεν αποτελεί επίσημη υπηρεσία ΕΟΠΠΕΠ.</footer></main><dialog id="image-viewer" aria-labelledby="viewer-title"><div class="viewer-top"><strong id="viewer-title">Προβολή ερώτησης</strong><button id="viewer-close" type="button" autofocus>Κλείσιμο ✕</button></div><div class="viewer-controls" aria-label="Μεγέθυνση εικόνας"><button id="zoom-out" type="button" aria-label="Σμίκρυνση">−</button><span id="zoom-level" aria-live="polite">100%</span><button id="zoom-in" type="button" aria-label="Μεγέθυνση">+</button><button id="zoom-fit" type="button">Προσαρμογή</button></div><div id="viewer-stage" class="viewer-stage"><img id="viewer-image" class="questionimg" alt=""></div><div class="viewer-footer">Μεγέθυνε με + και σύρε την εικόνα για να δεις τις λεπτομέρειες.</div></dialog></body></html>
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151513">
+  <meta name="description" content="Προσομοίωση, μελέτη και τράπεζα θεμάτων για την πιστοποίηση ΕΟΠΠΕΠ.">
+  <title>Εξέτασις · Προετοιμασία ΕΟΠΠΕΠ</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script>
+    try {
+      if (localStorage.getItem('exetasis-theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f8f6f0';
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="specialties.js"></script>
+  <script defer src="image-frames.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="awaiting-specialty on-specialties">
+  <a class="skip" href="#content">Μετάβαση στο περιεχόμενο</a>
+  <div class="shell">
+    <aside class="rail" aria-label="Πλοήγηση εφαρμογής">
+      <button class="brand" data-page="specialties" aria-label="Εξέτασις, αρχική">
+        <img src="icon-192.png" alt="" width="42" height="42">
+        <span><strong>Εξέτασις</strong><small>Προετοιμασία ΕΟΠΠΕΠ</small></span>
+      </button>
+      <nav id="tabs" aria-label="Κύρια πλοήγηση">
+        <button data-page="specialties" class="current"><span data-icon="home"></span>Αρχική</button>
+        <button data-page="practice"><span data-icon="book"></span>Μελέτη</button>
+        <button data-page="bank"><span data-icon="grid"></span>Θέματα</button>
+        <button data-page="stats"><span data-icon="chart"></span>Πρόοδος</button>
+        <button data-page="settings"><span data-icon="settings"></span>Ρυθμίσεις</button>
+      </nav>
+      <div class="rail-actions">
+        <button id="theme-toggle" class="theme-toggle" type="button">
+          <span class="theme-sun" data-icon="sun"></span>
+          <span class="theme-moon" data-icon="moon"></span>
+          <span class="theme-label">Φωτεινή εμφάνιση</span>
+        </button>
+        <button id="connection" class="connection" data-page="settings" title="Ρυθμίσεις χρήσης εκτός σύνδεσης">
+          <span class="connection-icon" data-icon="download"></span><span id="connection-label">Έλεγχος λήψης…</span>
+        </button>
+      </div>
+    </aside>
+    <main id="content" tabindex="-1">
+      <div class="context">
+        <button class="specialty-button" data-page="specialties" aria-label="Αλλαγή ειδικότητας" aria-describedby="active-specialty">
+          <span class="specialty-icon" data-icon="layers"></span>
+          <span class="specialty-label">Ειδικότητα <strong id="active-specialty"></strong></span>
+          <span class="specialty-chevron" data-icon="chevron"></span>
+        </button>
+      </div>
+      <div id="notice" class="notice hidden" role="status"></div>
+      <section id="home" class="page hidden">
+        <div class="exam-cover">
+          <div class="cover-copy">
+            <h1>Προσομοίωση εξέτασης</h1>
+            <p id="pack-title"></p>
+            <dl class="exam-facts">
+              <div><dt>Θέματα</dt><dd id="exam-count"></dd></div>
+              <div><dt>Λεπτά</dt><dd id="exam-minutes"></dd></div>
+              <div><dt>Βάση</dt><dd id="exam-pass"></dd></div>
+            </dl>
+            <div class="row cover-actions">
+              <button id="resume" class="primary hidden">Συνέχιση συνεδρίας <span aria-hidden="true">→</span></button>
+              <button id="start" class="primary">Έναρξη εξέτασης <span aria-hidden="true">→</span></button>
+            </div>
+            <p id="resume-note" class="muted small" hidden></p>
+          </div>
+          <div class="cover-art" aria-hidden="true"></div>
+        </div>
+        <div class="home-workspace">
+          <section aria-labelledby="study-title">
+            <h2 id="study-title">Εξάσκηση</h2>
+            <div class="modes">
+              <button data-mode="study"><span class="mode-icon" data-icon="book"></span><span><strong>Μελέτη</strong><small>Άμεση διόρθωση, χωρίς χρονόμετρο</small></span><span class="mode-arrow" aria-hidden="true">→</span></button>
+              <button data-mode="quick"><span class="mode-icon" data-icon="bolt"></span><span><strong>Γρήγορο τεστ</strong><small>10, 20 ή 30 τυχαία θέματα</small></span><span class="mode-arrow" aria-hidden="true">→</span></button>
+              <button data-mode="mistakes"><span class="mode-icon" data-icon="target"></span><span><strong>Τα λάθη μου</strong><small id="home-mistakes"></small></span><span class="mode-arrow" aria-hidden="true">→</span></button>
+              <button data-page="bank"><span class="mode-icon" data-icon="grid"></span><span><strong>Τράπεζα θεμάτων</strong><small id="home-bank"></small></span><span class="mode-arrow" aria-hidden="true">→</span></button>
+            </div>
+          </section>
+          <section class="home-progress" aria-labelledby="home-progress-title">
+            <h2 id="home-progress-title">Η πρόοδός μου</h2>
+            <div class="progress-panel">
+              <div class="coverage">
+                <div class="row between"><strong>Κάλυψη ύλης</strong><b id="home-coverage-total"></b></div>
+                <progress id="home-coverage" aria-label="Κάλυψη τράπεζας θεμάτων"></progress>
+                <p id="home-coverage-text" class="muted small"></p>
+              </div>
+              <div id="home-stats" class="stats"></div>
+              <button class="text-button" data-page="stats">Αναλυτική πρόοδος <span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+        </div>
+<div class="card rules">
+  <h2>Κανόνες εξέτασης</h2>
+  <p>30 θεωρητικές και 10 πρακτικές ερωτήσεις σε 120 λεπτά. Κάθε κατεύθυνση έχει βαρύτητα 50%. Οι λύσεις εμφανίζονται μετά την υποβολή.</p>
+  <p id="pack-rules-note" class="muted" hidden></p>
+  <details>
+    <summary>Πώς υπολογίζεται ο βαθμός;</summary>
+    <p>Η θεωρία δίνει 1 μονάδα ανά πλήρως σωστό θέμα. Η πρακτική δίνει έως 5 μονάδες ανά θέμα, ανάλογα με τις σωστές απαντήσεις που περιέχει. Κάθε μέρος ανάγεται στο 20 και ο τελικός βαθμός είναι ο μέσος όρος τους. Η βάση είναι 10/20 πριν τη στρογγυλοποίηση.</p>
+    <p>Στην προσομοίωση, οι επιπλέον επιλογές μηδενίζουν την αντίστοιχη απάντηση. Στις πολλαπλές αντιστοιχίσεις μετρούν τα σωστά ζεύγη. Οι θεματικές ενότητες αποτελούν βοηθητική ταξινόμηση.</p>
+    <p><a href="https://www.eoppep.gr/wp-content/uploads/fek-2024-mathiteia.pdf" target="_blank" rel="noopener">ΚΥΑ 51/Κ6, ΦΕΚ Β΄ 1/2.1.2024</a> · <a href="https://www.eoppep.gr/anartithikan-oi-odigies-pros-tous-ypopsifious-gia-tis-exetaseis-pistopoiisis-apofoiton-epa-s-mathiteias-tis-d-yp-a/" target="_blank" rel="noopener">Οδηγίες ΕΟΠΠΕΠ 2026</a></p>
+  </details>
+</div></section>
+      <section id="specialties" class="page" aria-labelledby="specialties-heading">
+        <div class="sectionhead">
+          <h1 id="specialties-heading">Για ποια ειδικότητα προετοιμάζεσαι;</h1>
+        </div>
+        <div class="specialty-search">
+          <label for="specialty-search">Αναζήτηση ειδικότητας</label>
+          <input id="specialty-search" type="search" autocomplete="off" placeholder="π.χ. Ψύξη, Μαγειρική…">
+        </div>
+        <p id="specialty-empty" class="muted" role="status" hidden>Δεν βρέθηκε ειδικότητα.</p>
+        <ul id="specialty-list" class="specialties"></ul>
+      </section>
+<section id="practice" class="page hidden">
+<div class="sectionhead">
+<div>
+<h1>Μελέτη</h1>
+</div>
+</div>
+<div class="card">
+<h2>Δημιουργία συνεδρίας</h2>
+<div class="formgrid"><label class="mode-field">Τρόπος<select id="mode"><option value="study">Μελέτη — άμεση διόρθωση</option><option value="quick">Γρήγορο τεστ — διόρθωση στο τέλος</option><option value="mistakes">Εξάσκηση λαθών</option><option value="bookmarks">Αποθηκευμένα θέματα</option></select></label><label>Αριθμός θεμάτων<select id="amount"><option>10</option><option selected>20</option><option>30</option><option value="all">Όλα τα διαθέσιμα</option></select></label><label>Κατεύθυνση<select id="direction"><option value="all">Όλες</option><option value="T">Θεωρητική</option><option value="P">Πρακτική</option></select></label><label>Θεματική ενότητα<select id="topic"></select></label><label>Τύπος ερώτησης<select id="kind"><option value="all">Όλοι</option><option value="mc">Πολλαπλής επιλογής</option><option value="tf">Σωστό / Λάθος</option><option value="match">Αντιστοίχιση</option></select></label>
+</div>
+<p id="practice-count" class="muted">
+</p><button id="start-practice" class="primary">Έναρξη εξάσκησης →</button>
+<p class="muted small">Οι θεματικές ενότητες είναι βοηθητική ταξινόμηση, όχι επίσημη κατανομή της εξέτασης.</p>
+</div>
+</section>
+<section id="exam" class="page hidden">
+<div class="bar">
+<div class="row between">
+<div><span class="eyebrow" id="session-label"></span><b id="count"></b>
+</div><span id="timer" class="timer" aria-label="Χρόνος που απομένει">02:00:00</span>
+<div class="bar-actions"><button id="pause-top" type="button" aria-label="Αποθήκευση και έξοδος" title="Αποθήκευση και έξοδος"><span class="pause-icon" data-icon="exit"></span><span class="pause-label">Αποθήκευση και έξοδος</span></button><button id="submit" class="primary">Υποβολή</button>
+</div>
+</div><progress id="progress" aria-label="Απαντημένες ερωτήσεις" max="40" value="0"></progress>
+</div>
+<div class="exam-layout">
+<div class="card question-card">
+<div class="row between">
+<h1 id="qtitle" tabindex="-1">
+</h1><span class="muted" id="type"></span>
+</div>
+<div id="question" class="images">
+</div>
+<div id="answers">
+</div>
+<div id="feedback" class="feedback hidden" aria-live="polite">
+</div><button id="check-answer" class="primary hidden">Έλεγχος απάντησης</button>
+<div class="row between utility"><button id="clear">Καθαρισμός</button><button id="flag" aria-pressed="false">⚑ Επανέλεγχος</button><button id="bookmark" aria-pressed="false">☆ Αποθήκευση</button><span class="muted" id="points"></span><button id="paper-exam" class="paper-mini" aria-pressed="false">Αρχικά χρώματα PDF</button>
+</div>
+<hr>
+<div class="row between"><button id="prev">← Προηγούμενη</button><button id="next" class="primary">Επόμενη →</button>
+</div>
+</div>
+<div class="card navcard">
+<div class="row between"><strong>Ερωτήσεις</strong><span class="muted">Γεμάτο: απαντημένη · ⚑ Επανέλεγχος</span>
+</div>
+<div id="nav" class="nav">
+</div>
+<div class="navlegend"><span>▰ Πρακτική: γραμμή στο πάνω μέρος</span>
+</div><button id="pause" class="wide">Αποθήκευση και έξοδος</button>
+<p class="muted small" id="pause-note">Ο χρόνος της εξέτασης συνεχίζει.</p>
+</div>
+</div>
+</section>
+<section id="results" class="page hidden">
+<div class="card"><span class="eyebrow" id="result-mode"></span>
+<h1 id="resulttitle">
+</h1>
+<div class="stats">
+<div class="stat"><b id="grade"></b><span id="grade-label">τελικός /20</span>
+</div>
+<div class="stat"><b id="pct"></b>ποσοστό</div>
+<div class="stat"><b id="correct"></b>πλήρως σωστά</div>
+</div>
+<p id="breakdown">
+</p>
+<p id="detail" class="muted">
+</p>
+<div class="row"><button id="restart" class="primary">Νέα εξέταση</button><button id="homebutton">Αρχική</button><button data-page="stats">Πρόοδος</button>
+</div>
+</div>
+<div class="card">
+<div class="row between">
+<h2>Αναλυτικές απαντήσεις</h2><label><input id="wrongonly" type="checkbox" checked> Μόνο μη πλήρως σωστές</label>
+</div>
+<div id="review">
+</div>
+</div>
+</section>
+<section id="bank" class="page hidden">
+<div class="sectionhead">
+<div>
+<h1>Τράπεζα θεμάτων</h1>
+</div>
+</div>
+<div class="card">
+<div class="formgrid">
+  <label>Κατεύθυνση
+    <select id="bank-dir"><option value="all">Όλες</option><option value="T">Θεωρητική</option><option value="P">Πρακτική</option></select>
+  </label>
+  <label>Κατάσταση
+    <select id="bank-state"><option value="all">Όλα</option><option value="saved">Αποθηκευμένα</option><option value="wrong">Προς επανάληψη</option><option value="new">Αδιάβαστα</option><option value="mastered">Κατακτημένα</option></select>
+  </label>
+  <label>Θεματική <select id="bank-topic"></select></label>
+  <label>Τύπος
+    <select id="bank-kind"><option value="all">Όλοι</option><option value="mc">Πολλαπλής επιλογής</option><option value="tf">Σωστό / Λάθος</option><option value="match">Αντιστοίχιση</option></select>
+  </label>
+  <label>Αριθμός PDF <input id="bank-search" inputmode="numeric" placeholder="π.χ. 74"></label>
+</div>
+<p id="bank-count" class="muted">
+</p>
+<div id="bank-list">
+</div>
+<div class="row between"><button id="bank-prev">← Προηγούμενη</button><span id="bank-page"></span><button id="bank-next">Επόμενη →</button>
+</div>
+</div>
+</section>
+<section id="stats" class="page hidden">
+<div class="sectionhead">
+<div>
+<h1>Η πρόοδός μου</h1>
+</div>
+</div>
+<div id="stats-metrics" class="metricgrid">
+</div>
+<div class="dashboard-grid">
+<div class="card">
+<h2>Εξέλιξη βαθμολογίας</h2>
+<p class="muted small">Οι τελευταίες 20 επίσημες προσομοιώσεις.</p>
+<div id="chart">
+</div>
+</div>
+<div class="card">
+<h2>Κατάσταση γνώσεων</h2>
+<div id="mastery">
+</div>
+<p class="muted small">Κατακτημένη: 3 συνεχόμενες πλήρως σωστές απαντήσεις. Λάθη: η τελευταία προσπάθεια δεν ήταν πλήρως σωστή. Οι κενές απαντήσεις δεν μετρούν ως προσπάθεια.</p>
+</div>
+</div>
+<div class="card">
+<h2>Ανά θεματική ενότητα</h2>
+<div id="topic-stats">
+</div>
+</div>
+<div class="card">
+<h2>Ιστορικό</h2>
+<p class="muted small">Έως 100 τελευταίες ολοκληρωμένες συνεδρίες, στην παρούσα συσκευή.</p>
+<div id="history">
+</div>
+</div>
+</section>
+<section id="settings" class="page hidden">
+<div class="sectionhead">
+<div>
+<h1>Ρυθμίσεις</h1>
+</div>
+</div>
+<div class="card pack-setting">
+<h2>Εμφάνιση &amp; χειρισμός</h2>
+<div class="setting">
+<div><strong>Πρωτότυπα χρώματα PDF</strong>
+<p>Φωτεινό χαρτί και αρχικά χρώματα διαγραμμάτων.</p>
+</div><input id="paper-original" type="checkbox" aria-label="Πρωτότυπα χρώματα PDF">
+</div>
+<div class="setting">
+<div><strong>Εικόνες</strong>
+<p>Πλάτος στην επιφάνεια εργασίας. Στο κινητό γεμίζουν την οθόνη· πάτησε για μεγέθυνση.</p>
+</div><select id="image-size" aria-label="Μέγεθος εικόνων"><option value="normal">Κανονικό</option><option value="large">Μεγάλο</option></select>
+</div>
+<div class="setting">
+<div><strong>Μειωμένα εφέ</strong>
+<p>Απενεργοποίηση κινήσεων και μεταβάσεων της εφαρμογής.</p>
+</div><input id="low-effects" type="checkbox" aria-label="Μειωμένα εφέ">
+</div>
+<div class="setting">
+<div><strong>Απτική ανάδραση</strong>
+<p>Σύντομη δόνηση κατά την επιλογή, όπου υποστηρίζεται.</p>
+</div><input id="haptic" type="checkbox" aria-label="Απτική ανάδραση">
+</div>
+<div class="setting">
+<div><strong>Πλήρης οθόνη</strong>
+<p>Εάν υποστηρίζεται από τον browser.</p>
+</div><button id="fullscreen">Πλήρης οθόνη</button>
+</div>
+<p class="muted small">Πληκτρολόγιο: ←/→ προηγούμενη/επόμενη, 1–5 επιλογές, F επανέλεγχος, B αποθήκευση. Δεν ενεργοποιούνται μέσα σε πεδία εισαγωγής ή στον μεγεθυντή.</p>
+</div>
+<div class="card">
+<h2>Εγκατάσταση &amp; εκτός σύνδεσης</h2>
+<p id="offline-state" role="status" class="muted">Έλεγχος υποστήριξης…</p><button id="install">Εγκατάσταση εφαρμογής</button>
+<div class="pack-setting pack-offline">
+  <button id="download-pack" type="button" disabled>Αποθήκευση ειδικότητας εκτός σύνδεσης</button>
+  <p id="pack-offline-state" role="status" class="muted small"></p>
+</div>
+<p class="muted small">iPhone: Safari → Κοινή χρήση → Προσθήκη στην οθόνη Αφετηρίας.</p>
+</div>
+<div class="card pack-setting">
+<h2>Δεδομένα συσκευής</h2>
+<p class="muted">Τα στατιστικά και οι απαντήσεις μένουν στον browser. Δεν υπάρχει λογαριασμός ή αποστολή αποτελεσμάτων. Η διαγραφή δεδομένων του browser μπορεί να τα αφαιρέσει.</p>
+<div class="row"><button id="export">Εξαγωγή προόδου</button><button id="import">Εισαγωγή προόδου</button><input id="import-file" type="file" accept="application/json,.json" hidden><button id="reset" class="danger-button">Διαγραφή δεδομένων</button>
+</div>
+</div>
+</section>
+      <footer>
+        <span><strong>Εξέτασις</strong> · Ανεπίσημη εφαρμογή προετοιμασίας ΕΟΠΠΕΠ</span>
+        <span id="pack-source"></span>
+      </footer>
+    </main>
+  </div>
+<dialog id="image-viewer" aria-labelledby="viewer-title"><div class="viewer-top"><strong id="viewer-title">Προβολή ερώτησης</strong><button id="viewer-close" type="button" autofocus>Κλείσιμο ✕</button></div><div class="viewer-controls" aria-label="Μεγέθυνση εικόνας"><button id="zoom-out" type="button" aria-label="Σμίκρυνση">−</button><span id="zoom-level" aria-live="polite">100%</span><button id="zoom-in" type="button" aria-label="Μεγέθυνση">+</button><button id="zoom-fit" type="button">Προσαρμογή</button></div><div id="viewer-stage" class="viewer-stage"><img id="viewer-image" class="questionimg" alt=""></div><div class="viewer-footer">Μεγέθυνε με + και σύρε την εικόνα για να δεις τις λεπτομέρειες.</div></dialog>
+</body>
+</html>

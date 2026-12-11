@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "ΕΟΠΠΕΠ Ψυκτικοί · Εξάσκηση",
-  "short_name": "Ψυκτικοί",
-  "description": "Προσομοίωση και μελέτη θεμάτων πιστοποίησης",
+  "name": "Εξέτασις · Προετοιμασία ΕΟΠΠΕΠ",
+  "short_name": "Εξέτασις",
+  "description": "Προσομοίωση και μελέτη θεμάτων πιστοποίησης ανά ειδικότητα.",
   "lang": "el",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#050608",
-  "theme_color": "#050608",
+  "background_color": "#151513",
+  "theme_color": "#151513",
   "icons": [
     {
       "src": "icon-192.png",

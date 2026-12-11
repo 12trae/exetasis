@@ -1,16 +1,61 @@
-# ΕΟΠΠΕΠ Ψυκτικοί — v2.0
+# Εξέτασις v5.1
 
-Unofficial Greek exam-preparation app. No accounts, server, dependencies or achievements.
+Ανεπίσημη εφαρμογή προετοιμασίας ΕΟΠΠΕΠ. Περιλαμβάνει 12 ειδικότητες με 2.400 θέματα από τις τράπεζες των ΕΠΑ.Σ. και Π.ΕΠΑ.Σ. Μαθητείας ΔΥΠΑ. Η εφαρμογή ξεκινά στην επιλογή ειδικότητας. Η εμφάνιση, φωτεινή ή σκούρα, αποθηκεύεται στη συσκευή.
 
-## GitHub Pages update
-1. Extract the ZIP. Upload **all files inside it** to the root of your existing repository (same folder as the old `index.html`). Do not upload the ZIP itself. Replace `index.html`; commit to `main`.
-2. Keep Settings → Pages → Deploy from a branch → `main` → `/ (root)` as before.
-3. Check Actions for a successful Pages deployment and open your existing website link. Refresh. Future updates to an installed/cached app may require closing all tabs and reopening once the new service worker has installed.
-4. Check on a real phone: open an exam, zoom a diagram, pause and resume. Check Settings → Offline; after caching completes, turn on airplane mode and reopen. Installation depends on browser support (Safari on iOS: Share → Add to Home Screen).
+Κάθε ειδικότητα έχει τη δική της εικονογράφηση δίπλα στην προσομοίωση. Ο κατάλογος ανοίγει με περίπου 120 KiB βασικών αρχείων. Η επιλογή ειδικότητας φορτώνει έναν κατάλογο 20–25 KB. Οι εικόνες των θεμάτων φορτώνονται σε μικρές ομάδες κατά την προβολή τους.
 
-## Notes
-- The original 200 questions, 225 image fragments, answer keys and scoring model are preserved. Image pixels were verified after lossless conversion. The mock uses 30 theory and 10 practice questions, 120 minutes, equally weighted sections and a pass threshold of 10/20 before rounding, as in the previous release. The prior version's regulatory uncertainties and conservative multiple-answer grading remain documented under the exam rules.
-- Study categories are editorial, not EOPPEP categories. Practice scores are indicative, unlike the official simulation. Study mode checks single answers immediately; multiple-answer and matching questions use a check button.
-- The countdown keeps running when an official exam is saved. Expired exams are submitted when the app is opened again. Statistics count completed sessions and attempted answers. The last 100 sessions are kept; mastery requires three consecutive fully correct attempts. Progress stays on each browser/device; export/import replaces the local data after confirmation. No sync or analytics.
-- PWA cache needs HTTPS and a successful full download. Browser policies can evict data. Files can also be opened locally, but install/offline caching requires HTTPS. Local file storage depends on browser support.
-- Tests: Chromium embedded page with exact packaged code, simulated localStorage, desktop 1440px, mobile 360/390px and tablet 768px; exam generation, 20/20 scoring, flags, bookmarks, resume, study mode, bank, zoom, export/import and responsive layout passed. Direct local URL navigation was blocked by the test environment, so actual GitHub Pages service-worker caching, installation and physical phones have not been verified. No official endorsement is implied. Verify permission to redistribute source material publicly.
+Οι εικόνες χρησιμοποιούν το ίδιο πλάτος προβολής σε όλες τις ειδικότητες. Η προεπισκόπηση αξιοποιεί τον χώρο από τις άδειες στήλες του πίνακα για μεγαλύτερο κείμενο και σχήματα. Πάτησε την εικόνα και επίλεξε **Προσαρμογή** για να δεις ολόκληρη την αρχική εικόνα.
+
+## Ανάρτηση στο υπάρχον GitHub Pages
+
+1. Στην Εξερεύνηση των Windows, κάνε δεξί κλικ στο ZIP και διάλεξε **Εξαγωγή όλων**.
+2. Άνοιξε τον αποσυμπιεσμένο φάκελο μέχρι να δεις το `index.html`. Στο υπάρχον αποθετήριο GitHub επίλεξε **Add file → Upload files**. Σύρε τα περιεχόμενα του φακέλου στη σελίδα μεταφόρτωσης, μαζί με τους φακέλους `packs/` και `art/` και το `.nojekyll`. Το `index.html` πρέπει να καταλήξει στη ρίζα του αποθετηρίου. Η έκδοση περιέχει 95 αρχεία, με μεγαλύτερο περίπου 1,44 MiB. [Όρια μεταφόρτωσης GitHub](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository?platform=windows)
+3. Κάνε commit στον κλάδο που δημοσιεύει το Pages. Για την υπάρχουσα εγκατάσταση είναι `main`, με φάκελο `/ (root)` στα **Settings → Pages**. Η ίδια διεύθυνση παραμένει ενεργή και η πρόοδος διαβάζεται από το ίδιο προφίλ του φυλλομετρητή.
+4. Μετά το **Pages build and deployment**, άνοιξε την υπάρχουσα διεύθυνση. Αν εμφανίζεται η προηγούμενη έκδοση, κλείσε τις καρτέλες και τυχόν παράθυρα της εγκατεστημένης εφαρμογής και άνοιξέ την ξανά.
+
+Η εφαρμογή αποτελείται από στατικά αρχεία και εκτελείται στον φυλλομετρητή. Η φιλοξενία σε δημόσιο αποθετήριο υποστηρίζεται από το GitHub Free. [Τεκμηρίωση GitHub Pages](https://docs.github.com/en/pages/quickstart)
+
+## Τράπεζες θεμάτων
+
+Κάθε τράπεζα περιλαμβάνει 150 θεωρητικά και 50 πρακτικά θέματα, με τις εκφωνήσεις και τα διαγράμματα από το αντίστοιχο PDF. Οι λύσεις συνοδεύονται από τη σελίδα του πίνακα απαντήσεων, όπου είναι διαθέσιμη. Οι θεματικές ενότητες είναι βοηθητική ταξινόμηση. Κάθε ειδικότητα έχει ξεχωριστή πρόοδο, σελιδοδείκτες, ιστορικό και αποθηκευμένη συνεδρία.
+
+| Ειδικότητα | Θέματα | Διαθέσιμα σε συνεδρίες |
+| --- | ---: | ---: |
+| Τεχνίτης Ψυκτικών και Κλιματιστικών Έργων | 200 | 200 |
+| Τεχνίτης Ηλεκτρολογικών Συστημάτων Συμβατικού και Ηλεκτρικού Αυτοκινήτου | 200 | 200 |
+| Μαγειρικής Τέχνης | 200 | 200 |
+| Ξενοδοχειακών Επιχειρήσεων | 200 | 199 |
+| Αργυροχρυσοχοΐας | 200 | 200 |
+| Υπάλληλος Διαχείρισης Εφοδιαστικής Αλυσίδας (Logistics) | 200 | 200 |
+| Τεχνίτης Μεταλλικών Κατασκευών | 200 | 199 |
+| Τεχνίτης Αερίων Καυσίμων | 200 | 199 |
+| Χειριστής Μηχανημάτων | 200 | 200 |
+| Αρτοποιίας-Ζαχαροπλαστικής | 200 | 200 |
+| Ξυλουργών-Επιπλοποιών | 200 | 200 |
+| Τεχνίτης Ηλεκτρολογικών Εργασιών και Ανελκυστήρων | 200 | 200 |
+
+### Σημειώσεις για τις πηγές
+
+- **Ξενοδοχειακές Επιχειρήσεις, θεωρητικό 149.** Ο πίνακας στη σελ. 62 τελειώνει στο «δ-». Το θέμα και η δημοσιευμένη μερική λύση εμφανίζονται στην τράπεζα. Το θέμα εξαιρείται από τις συνεδρίες.
+- **Αέρια Καύσιμα, θεωρητικό 59.** Η εκφώνηση στη σελ. 18 έχει επιλογές Α, Β, Γ. Ο πίνακας λύσεων στη σελ. 61 δείχνει Δ. Το θέμα εμφανίζεται στην τράπεζα και εξαιρείται από τις συνεδρίες.
+- **Μεταλλικές Κατασκευές, πρακτικό 18.** Η εκφώνηση στις σελ. 55–56 έχει επιλογές Α, Β, Γ. Ο πίνακας λύσεων στη σελ. 72 δείχνει Δ. Το θέμα εμφανίζεται στην τράπεζα και εξαιρείται από τις συνεδρίες.
+- **Αέρια Καύσιμα, θεωρητικό 102.** Η σελ. 62 επαναλαμβάνει τον αριθμό 101 ακριβώς πριν από το 103. Η δεύτερη γραμμή 101 αντιστοιχίστηκε στο 102 με βάση τη σειρά του πίνακα. Η εφαρμογή επισημαίνει την ερμηνεία.
+- **Logistics.** Ο πίνακας απαντήσεων αρχίζει πάλι από το 1 σε κάθε τύπο ερωτήσεων. Η αντιστοίχιση έγινε με βάση τον τύπο και τη θέση στη σειρά των θεμάτων.
+- **Μαγειρική Τέχνη, θεωρητικό 136 και πρακτικά 46, 48, 49.** Στα τρία πρώτα η εκφώνηση γράφει Γ για τη δεύτερη κατηγορία, ενώ η λύση γράφει Β. Στο 49 εμφανίζονται οι δύο ονομασίες της εκφώνησης. Σε όλες τις περιπτώσεις διατηρούνται οι αντιστοιχίσεις με βάση τη σειρά των κατηγοριών και εμφανίζεται σχετική σημείωση.
+- **Ψυκτικοί.** Ο κατάλογος και οι φωτογραφίες της αρχικής τράπεζας διατηρούνται. Η μορφή παράδοσης χωρίζει τον κατάλογο από τις εικόνες, όπως και στις άλλες ειδικότητες.
+
+Η προσομοίωση κληρώνει 30 θεωρητικά και 10 πρακτικά θέματα για 120 λεπτά. Οι δύο κατευθύνσεις έχουν ίση βαρύτητα και η βάση είναι 10/20 πριν τη στρογγυλοποίηση. Η βαθμολόγηση πρακτικής είναι αναλογική. Στις πολλαπλές αντιστοιχίσεις μετρούν τα σωστά ζεύγη. Για περισσότερες επιλογές από τις απαιτούμενες η εφαρμογή διατηρεί τον συντηρητικό μηδενισμό της αντίστοιχης απάντησης. [ΦΕΚ Β΄ 1/2.1.2024, άρθρα 12–14 και 18](https://www.eoppep.gr/wp-content/uploads/fek-2024-mathiteia.pdf) · [Οδηγίες προς τους υποψηφίους ΕΟΠΠΕΠ 2026](https://www.eoppep.gr/anartithikan-oi-odigies-pros-tous-ypopsifious-gia-tis-exetaseis-pistopoiisis-apofoiton-epa-s-mathiteias-tis-d-yp-a/)
+
+## Χρήση εκτός σύνδεσης
+
+Άνοιξε την εφαρμογή μία φορά με σύνδεση και περίμενε να εμφανιστεί η ένδειξη «Η εφαρμογή αποθηκεύτηκε». Για πλήρη λήψη θεμάτων, επίλεξε ειδικότητα και πάτησε **Ρυθμίσεις → Εγκατάσταση και εκτός σύνδεσης → Αποθήκευση ειδικότητας εκτός σύνδεσης**. Περίμενε την ένδειξη «Η ειδικότητα έχει αποθηκευτεί». Οι προηγούμενες λήψεις της v4.0, της v4.1 και της v5.0 παραμένουν διαθέσιμες στην αναβάθμιση. Η πρόοδος αποθηκεύεται στο προφίλ του φυλλομετρητή. Μπορείς να εξαγάγεις ή να εισαγάγεις αντίγραφο JSON από τις ρυθμίσεις της ενεργής ειδικότητας.
+
+## Αυτοματοποιημένοι έλεγχοι
+
+Το συνοδευτικό `test-exetasis-v5.1.mjs` τρέχει με Node.js 22+ και εγκατεστημένο Chromium, Chrome ή Edge. Ξεκινά προσωρινό τοπικό διακομιστή κάτω από `/eoppep-psyktikoi/` και ανοίγει νέο προφίλ Chrome. Δεν χρειάζονται πρόσθετα πακέτα.
+
+```powershell
+node test-exetasis-v5.1.mjs ./extracted "C:/Program Files/Google/Chrome/Application/chrome.exe"
+```
+
+Για έλεγχο αναβάθμισης, πρόσθεσε ως τρίτο όρισμα τον φάκελο της έκδοσης v5.0 ή v4.1. Το προαιρετικό τέταρτο όρισμα είναι φάκελος στιγμιοτύπων. Για στιγμιότυπα χωρίς αρχική έκδοση, βάλε `-` στο τρίτο όρισμα.
