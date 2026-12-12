@@ -121,16 +121,35 @@
   </details>
 </div></section>
       <section id="specialties" class="page" aria-labelledby="specialties-heading">
-        <div class="sectionhead">
-          <h1 id="specialties-heading">Για ποια ειδικότητα προετοιμάζεσαι;</h1>
+        <div class="specialty-directory">
+          <div class="sectionhead">
+            <h1 id="specialties-heading">Για ποια ειδικότητα προετοιμάζεσαι;</h1>
+          </div>
+          <form class="specialty-search" id="specialty-search-form" role="search">
+            <label for="specialty-search">Αναζήτηση ειδικότητας</label>
+            <input id="specialty-search" type="search" autocomplete="off" placeholder="π.χ. Ψύξη, Μαγειρική…">
+          </form>
+          <div id="recent-session" class="recent-session" hidden></div>
+          <p id="specialty-empty" class="muted" role="status" hidden>Δεν βρέθηκε ειδικότητα.</p>
+          <ul id="specialty-list" class="specialties"></ul>
         </div>
-        <form class="specialty-search" id="specialty-search-form" role="search">
-          <label for="specialty-search">Αναζήτηση ειδικότητας</label>
-          <input id="specialty-search" type="search" autocomplete="off" placeholder="π.χ. Ψύξη, Μαγειρική…">
-        </form>
-        <div id="recent-session" class="recent-session" hidden></div>
-        <p id="specialty-empty" class="muted" role="status" hidden>Δεν βρέθηκε ειδικότητα.</p>
-        <ul id="specialty-list" class="specialties"></ul>
+        <div class="specialty-blueprint" aria-hidden="true">
+          <div class="blueprint-drawings">
+            <div class="blueprint-tool" style="--x:680;--y:41;--w:370;--h:386;--angle:-13deg"></div><!-- Gauges -->
+            <div class="blueprint-tool" style="--x:48;--y:435;--w:380;--h:137;--angle:20deg"></div><!-- Whisk -->
+            <div class="blueprint-tool" style="--x:77;--y:578;--w:464;--h:219;--angle:-9deg"></div><!-- Hand plane -->
+            <div class="blueprint-tool" style="--x:847;--y:550;--w:211;--h:279;--angle:18deg"></div><!-- Scanner -->
+            <div class="blueprint-tool" style="--x:452;--y:203;--w:240;--h:93;--tool-width:72%;--angle:-25deg"></div><!-- Duster -->
+            <div class="blueprint-tool" style="--x:42;--y:937;--w:511;--h:132;--angle:12deg"></div><!-- Ratchet -->
+            <div class="blueprint-tool" style="--x:64;--y:46;--w:374;--h:379;--angle:-17deg"></div><!-- Multimeter -->
+            <div class="blueprint-tool" style="--x:477;--y:467;--w:437;--h:83;--angle:-21deg"></div><!-- Rolling pin -->
+            <div class="blueprint-tool" style="--x:438;--y:775;--w:384;--h:134;--angle:9deg"></div><!-- Clamp -->
+            <div class="blueprint-tool blueprint-wrench" style="--x:525;--y:865;--w:503;--h:496;--angle:19deg"></div>
+            <div class="blueprint-tool" style="--x:36;--y:1145;--w:248;--h:139;--tool-width:74%;--angle:-18deg"></div><!-- Loupe -->
+            <div class="blueprint-tool" style="--x:108;--y:1285;--w:119;--h:91;--tool-width:50%;--angle:26deg"></div><!-- Service key -->
+            <div class="blueprint-tool" style="--x:944;--y:1080;--w:115;--h:276;--angle:-11deg"></div><!-- Hook -->
+          </div>
+        </div>
       </section>
 <section id="practice" class="page hidden">
 <div class="sectionhead">

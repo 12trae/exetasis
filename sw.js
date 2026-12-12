@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 const prefix = 'exetasis-' + scope + '-';
 const legacyPrefix = 'eoppep-v2-' + scope + '-';
-const cacheName = prefix + 'v6.0-7f1c03e4754a88';
+const cacheName = prefix + 'v6.0-picker-angled-blueprint';
 const contentCacheName = prefix + 'question-parts-v6.0';
 const legacyCaches = ['v4.1-11be33c596d23e', 'v4.0-804244124eb260'].map(version => prefix + version);
 const packIds = new Set([
@@ -22,6 +22,7 @@ const extraPages = new Map([
 const extraUrls = new Set([...extraPages].flatMap(([page, scripts]) => [page, ...scripts]).map(urlFor));
 const artFile = id => id === 'hvac' ? 'hvac-cover.png' : `art/${id}.png`;
 const artUrls = new Set([...packIds].map(id => urlFor(artFile(id))));
+artUrls.add(urlFor('art/specialty-tools.webp'));
 const partsFor = id => Array.from({ length: 5 }, (_, i) => `typed-packs/${id}-${i + 1}.js`);
 const filesFor = id => [`typed-packs/${id}.js`, ...partsFor(id)];
 
@@ -81,7 +82,8 @@ self.addEventListener('activate', event => {
     const keep = new Set([cacheName, contentCacheName, ...legacyCaches]);
     // Earlier releases stored specialty art alongside the app. Carry it into the new shell
     // so an already downloaded specialty can open with its illustration offline.
-    for (const name of names.filter(name => /^v5\.[0-4]-/.test(name.slice(prefix.length)) && name.startsWith(prefix))) {
+    for (const name of names.filter(name => name !== cacheName && name.startsWith(prefix) &&
+      /^(?:v5\.[0-4]|v6\.0)-/.test(name.slice(prefix.length)))) {
       const previous = await caches.open(name);
       const current = await caches.open(cacheName);
       for (const request of await previous.keys()) {

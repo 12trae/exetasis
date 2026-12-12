@@ -346,6 +346,71 @@ button.text-button:hover:enabled { background: transparent; color: var(--accent-
 .specialties .primary { padding-inline: 16px; }
 .awaiting-specialty .pack-setting { display: none; }
 .specialties p { margin-top: 5px; color: var(--quiet); font-size: .88rem; }
+.specialty-directory { min-width: 0; }
+.specialty-blueprint { display: none; }
+@media (min-width: 1180px) {
+  #specialties {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(190px, 17vw, 264px);
+    column-gap: clamp(26px, 3.2vw, 54px);
+    align-items: start;
+  }
+  .specialty-blueprint {
+    display: block;
+    position: relative;
+    align-self: stretch;
+  }
+  .specialty-blueprint::before {
+    --blueprint-grid: color-mix(in srgb, var(--accent) 10%, transparent);
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, var(--blueprint-grid) 1px, transparent 1px),
+      linear-gradient(var(--blueprint-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image:
+      linear-gradient(90deg, transparent, #000 17% 66%, transparent),
+      linear-gradient(transparent, #000 9% 37%, #0005 81%, transparent);
+    mask-composite: intersect;
+  }
+  .blueprint-drawings {
+    position: absolute;
+    inset: 8px 18px;
+    display: grid;
+    grid-template-rows: repeat(13, minmax(0, 1fr));
+    align-items: center;
+  }
+  #specialties:has(#specialty-search:not(:placeholder-shown)) .specialty-blueprint {
+    display: none;
+  }
+  #specialties:has(#specialty-search:not(:placeholder-shown)) .specialty-directory {
+    grid-column: 1 / -1;
+  }
+  /* Each drawing uses its bounds in the same 1122 by 1402 blueprint sheet. */
+  .blueprint-tool {
+    justify-self: start;
+    width: min(var(--tool-width, 91%), calc(6.5rem * var(--w) / var(--h)));
+    aspect-ratio: var(--w) / var(--h);
+    background: url("art/specialty-tools.webp") no-repeat;
+    background-size: calc(1122 * 100% / var(--w)) calc(1402 * 100% / var(--h));
+    background-position: calc(100% * var(--x) / (1122 - var(--w))) calc(100% * var(--y) / (1402 - var(--h)));
+    transform: rotate(var(--angle));
+    filter: contrast(1.38) brightness(1.13);
+    mix-blend-mode: screen;
+    opacity: .86;
+  }
+  .blueprint-tool:nth-child(even) { justify-self: end; }
+  .blueprint-tool:nth-child(3n) { justify-self: center; }
+  .blueprint-wrench {
+    clip-path: polygon(53% 0, 100% 0, 100% 32%, 72% 61%, 34% 100%, 0 100%, 0 80%, 29% 56%);
+  }
+  :root[data-theme="light"] .blueprint-tool {
+    filter: contrast(1.38) invert(1) hue-rotate(180deg) saturate(.82);
+    mix-blend-mode: multiply;
+    opacity: .78;
+  }
+}
 
 .in-session .shell { display: block; }
 .in-session .rail, .in-session .context, .in-session footer { display: none; }
