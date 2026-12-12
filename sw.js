@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 const prefix = 'exetasis-' + scope + '-';
 const legacyPrefix = 'eoppep-v2-' + scope + '-';
-const cacheName = prefix + 'v5.0-preview';
+const cacheName = prefix + 'v5.4-07b9ec2041db0f';
 const contentCacheName = prefix + 'question-parts-v5.0';
 const legacyCaches = ['v4.1-11be33c596d23e', 'v4.0-804244124eb260'].map(version => prefix + version);
 const packIds = new Set([
@@ -11,10 +11,15 @@ const packIds = new Set([
   'machinery', 'bakery', 'woodworking', 'electric-lifts'
 ]);
 const shell = [
-  'index.html', 'style.css', 'specialties.js', 'image-frames.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'
+  'index.html', 'style.css', 'specialties.js', 'image-frames.js', 'question-data.js', 'cover-motion.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'
 ];
 const urlFor = file => new URL(file, scope).href;
 const shellUrls = new Set(shell.map(urlFor));
+const extraPages = new Map([
+  ['teacher.html', ['teacher.js']],
+  ['arcade.html', []]
+]);
+const extraUrls = new Set([...extraPages].flatMap(([page, scripts]) => [page, ...scripts]).map(urlFor));
 const artFile = id => id === 'hvac' ? 'hvac-cover.png' : `art/${id}.png`;
 const artUrls = new Set([...packIds].map(id => urlFor(artFile(id))));
 const legacyFile = id => id === 'hvac' ? 'questions.js' : `packs/${id}.js`;
@@ -87,18 +92,26 @@ async function downloadPack(id) {
 }
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll([...shellUrls].map(url => new Request(url, { cache: 'reload' })))
-  ));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    const reload = url => new Request(url, { cache: 'reload' });
+    await cache.addAll([...shellUrls].map(reload));
+    // Refresh optional pages that were available offline in the previous release.
+    await Promise.all([...extraPages].map(async ([page, scripts]) => {
+      if (await caches.match(urlFor(page))) {
+        await cache.addAll([page, ...scripts].map(urlFor).map(reload)).catch(() => {});
+      }
+    }));
+  })());
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     const keep = new Set([cacheName, contentCacheName, ...legacyCaches]);
-    // v5.0 stored specialty art alongside its shell. Carry it into the new shell
+    // Earlier releases stored specialty art alongside the app. Carry it into the new shell
     // so an already downloaded specialty can open with its illustration offline.
-    for (const name of names.filter(name => name.startsWith(prefix + 'v5.0-'))) {
+    for (const name of names.filter(name => /^v5\.[0-3]-/.test(name.slice(prefix.length)) && name.startsWith(prefix))) {
       const previous = await caches.open(name);
       const current = await caches.open(cacheName);
       for (const request of await previous.keys()) {
@@ -122,7 +135,8 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
-  const file = request.url.slice(scope.length);
+  const url = new URL(request.url);
+  const file = url.pathname.slice(new URL(scope).pathname.length);
   const match = /^packs\/([a-z-]+?)(?:-([1-5]))?\.js$/.exec(file);
   if (match && packIds.has(match[1])) {
     event.respondWith(caches.open(contentCacheName).then(cache =>
@@ -132,15 +146,23 @@ self.addEventListener('fetch', event => {
   }
   const navigate = request.mode === 'navigate';
   const artwork = artUrls.has(request.url);
-  if (!navigate && !artwork && !shellUrls.has(request.url)) return;
+  const page = file === '' ? 'index.html' : file;
+  if (navigate && page !== 'index.html' && !extraPages.has(page)) return;
+  if (!navigate && !artwork && !shellUrls.has(request.url) && !extraUrls.has(request.url)) return;
   event.respondWith(caches.open(cacheName).then(cache =>
-    cacheFirst(cache, navigate ? urlFor('index.html') : request,
+    cacheFirst(cache, navigate ? urlFor(page) : request,
       artwork ? () => findLegacy(request.url) : null)
   ));
 });
 
 self.addEventListener('message', event => {
   const message = event.data;
+  if (message?.type === 'CACHE_PAGE' && extraPages.has(message.page) && event.source?.url.startsWith(scope)) {
+    const files = [message.page, ...extraPages.get(message.page)];
+    event.waitUntil(caches.open(cacheName).then(cache =>
+      Promise.all(files.map(file => cacheFirst(cache, urlFor(file))))));
+    return;
+  }
   const port = event.ports[0];
   if (!port || !packIds.has(message?.id)) return;
   const task = message.type === 'PACK_STATUS' ? packReady : message.type === 'PACK_DOWNLOAD' ? downloadPack : null;

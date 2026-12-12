@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151513">
+  <title>Για εκπαιδευτικούς · Εξέτασις</title>
+  <link rel="icon" href="icon-192.png">
+  <script>try { if (localStorage.getItem('exetasis-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .teacher-shell { width: min(1120px, 100%); margin: auto; padding: 20px clamp(16px, 4vw, 42px) 48px; }
+    .teacher-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+    .teacher-top strong { font-size: 1.24rem; }
+    .teacher-title { margin: 28px 0 18px; font-size: clamp(1.75rem, 5vw, 2.55rem); }
+    .teacher-lock { max-width: 390px; }
+    .teacher-lock form { display: grid; gap: 12px; justify-items: start; margin-top: 20px; }
+    .teacher-lock label { width: 100%; }
+    .teacher-lock input { width: 100%; }
+    .teacher-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; align-items: end; }
+    .teacher-filters label, #teacher-pin-label { display: grid; gap: 4px; color: var(--quiet); font-size: .88rem; }
+    .teacher-filters select, .teacher-filters input { width: 100%; min-width: 0; }
+    .teacher-actions { margin-block: 14px; }
+    @media (min-width: 1040px) {
+      .teacher-filters { grid-template-columns: minmax(225px, 1.5fr) repeat(3, minmax(95px, 1fr)) minmax(94px, .7fr) auto; }
+    }
+    #teacher-set { margin: 21px 0; padding: 0; list-style: none; }
+    #teacher-set li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+    #teacher-set details { grid-column: 1 / -1; }
+    #teacher-set summary { color: var(--accent); cursor: pointer; min-height: 34px; padding: 4px 0; }
+    .teacher-figure { margin: 10px 0; max-width: 900px; overflow: hidden; border: 1px solid var(--line); }
+    .teacher-figure img { width: var(--teacher-frame, 100%); max-width: none; }
+    #teacher-present, #teacher-share, #teacher-replace { max-width: min(calc(100% - 24px), 1060px); max-height: 90dvh; margin: auto; padding: 18px; background: var(--canvas); color: var(--ink); border: 1px solid var(--line); }
+    #teacher-present { width: 100%; }
+    #teacher-present::backdrop, #teacher-share::backdrop, #teacher-replace::backdrop { background: var(--viewer-backdrop); }
+    #teacher-share { width: 460px; }
+    #teacher-share input { width: 100%; margin: 8px 0; }
+    #teacher-replacement { display: block; width: 100%; margin: 8px 0; }
+    #teacher-qr { display: block; width: min(100%, 244px); height: auto; margin: 12px auto; }
+    #teacher-qr[hidden] { display: none; }
+    #teacher-solution { margin-top: 12px; }
+    #print-root { display: none; }
+    @media print {
+      @page { size: A4; margin: 13mm; }
+      html, body { background: white; color: #141414; }
+      .teacher-shell, dialog { display: none !important; }
+      #print-root { display: block; }
+      #print-root h1 { font-size: 19pt; margin-bottom: 3mm; }
+      #print-root h2 { font-size: 11pt; margin: 2mm 0; break-after: avoid; }
+      #print-root p { margin: 1mm 0 3mm; font-size: 10pt; }
+      #print-root article { break-inside: avoid; margin: 5mm 0; }
+      #print-root img { display: block; width: auto; max-width: 100%; max-height: 145mm; object-fit: contain; margin: 2mm 0; break-inside: avoid; }
+    }
+  </style>
+  <script defer src="specialties.js"></script>
+  <script defer src="image-frames.js"></script>
+  <script defer src="question-data.js"></script>
+  <script defer src="teacher.js"></script>
+</head>
+<body>
+  <main class="teacher-shell">
+    <header class="teacher-top">
+      <strong>Εξέτασις</strong>
+      <a href="index.html">← Πίσω στην αρχική</a>
+    </header>
+    <h1 class="teacher-title">Για εκπαιδευτικούς</h1>
+    <section id="teacher-lock" class="teacher-lock">
+      <p id="teacher-pin-info">Πληκτρολόγησε το κοινό PIN εκπαιδευτικών.</p>
+      <form id="teacher-pin-form">
+        <label id="teacher-pin-label" for="teacher-pin">PIN εκπαιδευτικού</label>
+        <input id="teacher-pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required aria-describedby="teacher-pin-info">
+        <button class="primary" type="submit">Συνέχεια →</button>
+      </form>
+      <p id="teacher-pin-status" role="status"></p>
+    </section>
+    <section id="teacher-builder" aria-labelledby="teacher-set-heading" hidden>
+      <h2 id="teacher-set-heading">Σύνολο θεμάτων</h2>
+      <form id="teacher-filters" class="teacher-filters">
+        <label>Ειδικότητα<select id="teacher-pack"></select></label>
+        <label>Κατεύθυνση<select id="teacher-direction"><option value="">Όλες</option><option value="T">Θεωρία</option><option value="P">Πρακτική</option></select></label>
+        <label>Ενότητα<select id="teacher-topic"></select></label>
+        <label>Τύπος<select id="teacher-type"><option value="">Όλοι</option><option value="mc">Πολλαπλή επιλογή</option><option value="tf">Σωστό / Λάθος</option><option value="match">Αντιστοίχιση</option></select></label>
+        <label>Αριθμός θεμάτων<input id="teacher-amount" type="number" min="1" max="30" value="10" required></label>
+        <button class="primary" type="submit" id="teacher-generate">Δημιουργία</button>
+      </form>
+      <p id="teacher-status" role="status"></p>
+      <div id="teacher-actions" class="row teacher-actions" hidden>
+        <button type="button" class="primary" id="teacher-project">Προβολή στην τάξη</button>
+        <button type="button" id="teacher-print">Εκτύπωση φύλλου εργασίας</button>
+        <button type="button" id="teacher-key">Εκτύπωση λύσεων</button>
+        <button type="button" id="teacher-share-open">Κοινοποίηση στην τάξη</button>
+      </div>
+      <ol id="teacher-set"></ol>
+    </section>
+    <dialog id="teacher-present" aria-labelledby="teacher-present-title">
+      <div class="row between"><h2 id="teacher-present-title" tabindex="-1"></h2><form method="dialog"><button>Κλείσιμο</button></form></div>
+      <div id="teacher-present-images"></div>
+      <div class="row">
+        <button type="button" id="teacher-prev">← Προηγούμενο</button>
+        <button type="button" id="teacher-reveal" aria-controls="teacher-solution" aria-expanded="false">Εμφάνιση λύσης</button>
+        <button type="button" id="teacher-next">Επόμενο →</button>
+      </div>
+      <p id="teacher-solution" hidden></p>
+    </dialog>
+    <dialog id="teacher-share" aria-labelledby="teacher-share-title">
+      <div class="row between"><h2 id="teacher-share-title">Κοινοποίηση στην τάξη</h2><form method="dialog"><button>Κλείσιμο</button></form></div>
+      <label for="teacher-url">Σύνδεσμος εξάσκησης</label>
+      <input id="teacher-url" type="url" readonly>
+      <button id="teacher-copy" class="primary" type="button">Αντιγραφή συνδέσμου</button>
+      <canvas id="teacher-qr" width="244" height="244" role="img" aria-label="Κωδικός QR του συνδέσμου εξάσκησης" hidden></canvas>
+      <p id="teacher-copy-status" role="status"></p>
+    </dialog>
+    <dialog id="teacher-replace" aria-labelledby="teacher-replace-title">
+      <h2 id="teacher-replace-title">Αλλαγή θέματος</h2>
+      <form id="teacher-replace-form">
+        <label>Θέμα αντικατάστασης<select id="teacher-replacement" required></select></label>
+        <div class="row teacher-actions">
+          <button class="primary" type="submit">Αντικατάσταση</button>
+          <button id="teacher-replace-close" type="button">Ακύρωση</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <section id="print-root" aria-label="Εκτύπωση"></section>
+</body>
+</html>

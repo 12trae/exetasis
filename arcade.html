@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161510">
+  <meta name="robots" content="noindex">
+  <title>Πάγκος δοκιμών · Εξέτασις</title>
+  <link rel="icon" href="icon-192.png">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #161510; color: #f3e8cd; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 700px; margin: auto; padding: 18px clamp(14px, 4vw, 36px) 25px; }
+    a { color: #efc379; text-underline-offset: .24em; display: inline-flex; align-items: center; min-height: 44px; }
+    :focus-visible { outline: 2px solid #efc379; outline-offset: 4px; }
+    h1 { font-size: clamp(1.65rem, 6vw, 2.8rem); margin: 13px 0; line-height: 1.05; }
+    .heading, .controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .heading p { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .heading b { color: #efc379; margin-inline-start: .25em; font-size: 1.4em; }
+    canvas { width: 100%; aspect-ratio: 560 / 455; display: block; background: #201d16; touch-action: none; }
+    .controls { margin-top: 12px; flex-wrap: wrap; }
+    .controls p { margin: 0; color: #cabb9d; font-size: .88rem; }
+    button { background: #efc379; color: #21180b; border: 0; border-radius: 6px; padding: 10px 15px; min-height: 44px; font: inherit; font-weight: 650; cursor: pointer; }
+    button:hover { background: #ffda95; }
+    [hidden] { display: none !important; }
+    #message { padding-block-start: 28svh; }
+    .snake-controls { display: grid; grid-template-columns: repeat(3, 44px); grid-template-areas: ". up ." "left down right"; gap: 5px; justify-content: center; margin-top: 12px; }
+    .snake-controls button { border: 1px solid #a38045; color: #efc379; background: #282216; padding: 0; touch-action: manipulation; }
+    .snake-controls button:hover { background: #493921; }
+    .snake-controls [data-direction="ArrowUp"] { grid-area: up; }
+    .snake-controls [data-direction="ArrowLeft"] { grid-area: left; }
+    .snake-controls [data-direction="ArrowDown"] { grid-area: down; }
+    .snake-controls [data-direction="ArrowRight"] { grid-area: right; }
+    @media (max-width: 420px) { .heading { align-items: baseline; } canvas { margin-top: 4px; } }
+    @media (hover: none) { .desktop-hint { display: none; } }
+    @media (hover: hover) and (pointer: fine) { .touch-hint { display: none; } }
+    @media (hover: hover) and (pointer: fine) and (min-width: 650px) { .snake-controls { display: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">← Πίσω στην αρχική</a>
+    <section id="game" aria-labelledby="game-title" hidden>
+      <div class="heading"><h1 id="game-title">Πάγκος δοκιμών</h1><p><span id="score-label">Επιστροφές</span> <b id="score">0</b></p></div>
+      <canvas id="court" width="560" height="455" tabindex="0" aria-label="Γήπεδο παιχνιδιού. Κίνησε τη ρακέτα με τα βέλη ή σύρε με το δάχτυλο."></canvas>
+      <div class="controls">
+        <button id="play" type="button">Έναρξη</button>
+        <p id="game-status" role="status">Κράτησε την μπάλα στο παιχνίδι.</p>
+        <p id="desktop-hint" class="desktop-hint" aria-hidden="true">← → Κίνηση</p>
+        <p class="touch-hint" aria-hidden="true">Σύρε στο γήπεδο</p>
+      </div>
+      <div class="snake-controls" id="snake-controls" role="group" aria-label="Χειρισμός κατεύθυνσης" hidden>
+        <button type="button" data-direction="ArrowUp" aria-label="Πάνω">↑</button>
+        <button type="button" data-direction="ArrowLeft" aria-label="Αριστερά">←</button>
+        <button type="button" data-direction="ArrowDown" aria-label="Κάτω">↓</button>
+        <button type="button" data-direction="ArrowRight" aria-label="Δεξιά">→</button>
+      </div>
+    </section>
+    <section id="message" hidden><h1>Το διάλειμμα βρέθηκε.</h1></section>
+  </main>
+  <script>
+    'use strict';
+    const code = new URLSearchParams(location.search).get('code');
+    const width = 560, height = 455;
+    if (code === '404') {
+      document.title = 'Το διάλειμμα βρέθηκε · Εξέτασις';
+      document.getElementById('message').hidden = false;
+    } else {
+      document.getElementById('game').hidden = false;
+      if (code === '121') startSnake();
+      else startArcade();
+    }
+
+    function fitCourt(court, ctx, draw) {
+      function resize() {
+        const scale = Math.min(3, window.devicePixelRatio || 1) * court.clientWidth / width;
+        court.width = Math.round(width * scale);
+        court.height = Math.round(height * scale);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        draw();
+      }
+      new ResizeObserver(resize).observe(court);
+      resize();
+    }
+
+    function startArcade() {
+      const court = document.getElementById('court');
+      const score = document.getElementById('score');
+      const play = document.getElementById('play');
+      const status = document.getElementById('game-status');
+      const ctx = court.getContext('2d');
+      const pad = 22, paddleWidth = 100, paddleY = 415, radius = 7;
+      const keys = new Set();
+      const ball = { x: width / 2, y: paddleY - 25, vx: 105, vy: -250 };
+      let paddle = (width - paddleWidth) / 2;
+      let points = 0, running = false, previousTime = 0, pointer = null, frame;
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = '#201d16';
+        ctx.fillRect(0, 0, width, height);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.strokeStyle = '#3b3222';
+        for (let x = pad; x <= width - pad; x += 16) {
+          ctx.moveTo(x, pad); ctx.lineTo(x, height - pad);
+        }
+        for (let y = pad; y <= height - pad; y += 16) {
+          ctx.moveTo(pad, y); ctx.lineTo(width - pad, y);
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.strokeStyle = '#a38045';
+        ctx.lineWidth = 2;
+        ctx.moveTo(pad, height - pad);
+        ctx.lineTo(pad, pad);
+        ctx.lineTo(width - pad, pad);
+        ctx.lineTo(width - pad, height - pad);
+        ctx.stroke();
+        ctx.setLineDash([6, 8]);
+        ctx.beginPath();
+        ctx.moveTo(pad, height - pad);
+        ctx.lineTo(width - pad, height - pad);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#efc379';
+        ctx.fillRect(paddle, paddleY, paddleWidth, 8);
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function step(dt) {
+        const direction = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'));
+        paddle = clamp(paddle + direction * 430 * dt, pad, width - pad - paddleWidth);
+        const previousY = ball.y;
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
+        if (ball.x < pad + radius || ball.x > width - pad - radius) {
+          ball.x = clamp(ball.x, pad + radius, width - pad - radius);
+          ball.vx *= -1;
+        }
+        if (ball.y < pad + radius) {
+          ball.y = pad + radius;
+          ball.vy = Math.abs(ball.vy);
+        }
+        if (ball.vy > 0 && previousY + radius <= paddleY && ball.y + radius >= paddleY &&
+            ball.x + radius >= paddle && ball.x - radius <= paddle + paddleWidth) {
+          ball.y = paddleY - radius;
+          const offset = (ball.x - paddle - paddleWidth / 2) / (paddleWidth / 2);
+          ball.vx = clamp(offset * 260, -260, 260);
+          ball.vy = -Math.min(390, 250 + (points + 1) * 6);
+          score.textContent = String(++points);
+        }
+        if (ball.y - radius > height) {
+          running = false;
+          status.textContent = `Τέλος παιχνιδιού · ${points} επιστροφές`;
+          play.textContent = 'Ξανά';
+          play.disabled = false;
+          if (document.activeElement === court) play.focus();
+        }
+      }
+
+      function animate(now) {
+        const dt = previousTime ? Math.min((now - previousTime) / 1000, .04) : 0;
+        previousTime = now;
+        const steps = Math.max(1, Math.ceil(dt * 120));
+        for (let i = 0; i < steps && running; i++) step(dt / steps);
+        draw();
+        if (running) frame = requestAnimationFrame(animate);
+      }
+
+      play.onclick = () => {
+        if (running) return;
+        cancelAnimationFrame(frame);
+        points = 0;
+        score.textContent = '0';
+        paddle = (width - paddleWidth) / 2;
+        Object.assign(ball, { x: width / 2, y: paddleY - 25, vx: 105, vy: -250 });
+        previousTime = 0;
+        running = true;
+        play.disabled = true;
+        status.textContent = 'Παιχνίδι σε εξέλιξη';
+        court.focus({ preventScroll: true });
+        frame = requestAnimationFrame(animate);
+      };
+      court.onkeydown = event => {
+        if (!running || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        keys.add(event.key);
+      };
+      window.addEventListener('keyup', event => keys.delete(event.key));
+      window.addEventListener('blur', () => keys.clear());
+      document.addEventListener('visibilitychange', () => { previousTime = 0; keys.clear(); });
+      function movePaddle(event) {
+        const rect = court.getBoundingClientRect();
+        paddle = clamp((event.clientX - rect.left) / rect.width * width - paddleWidth / 2,
+          pad, width - pad - paddleWidth);
+      }
+      court.onpointerdown = event => {
+        if (!running || pointer !== null) return;
+        pointer = event.pointerId;
+        court.setPointerCapture(pointer);
+        movePaddle(event);
+      };
+      court.onpointermove = event => { if (pointer === event.pointerId && running) movePaddle(event); };
+      court.onlostpointercapture = () => { pointer = null; };
+      fitCourt(court, ctx, draw);
+    }
+
+    function startSnake() {
+      document.title = 'Φιδάκι · Εξέτασις';
+      document.getElementById('game-title').textContent = 'Φιδάκι';
+      document.getElementById('score-label').textContent = 'Πόντοι';
+      document.getElementById('desktop-hint').textContent = '↑ ↓ ← → Κίνηση';
+      const controls = document.getElementById('snake-controls');
+      controls.hidden = false;
+      const court = document.getElementById('court');
+      const score = document.getElementById('score');
+      const play = document.getElementById('play');
+      const status = document.getElementById('game-status');
+      const ctx = court.getContext('2d');
+      court.setAttribute('aria-label', 'Γήπεδο για το φιδάκι. Άλλαξε κατεύθυνση με τα βέλη ή σύρε με το δάχτυλο.');
+      status.textContent = 'Μάζεψε τις τελείες και απόφυγε τα τοιχώματα και την ουρά σου.';
+
+      const columns = 24, rows = 19, cell = 22, left = 16, top = 18;
+      const directions = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const startingBody = () => [6, 5, 4, 3].map(x => [x, 9]);
+      let snake = startingBody(), heading = directions.ArrowRight, queued = null, food = [10, 9];
+      let points = 0, running = false, previousTime = null, elapsed = 0, swipe = null;
+      const sameCell = ([x, y], [a, b]) => x === a && y === b;
+
+      function draw() {
+        ctx.fillStyle = '#201d16';
+        ctx.fillRect(0, 0, width, height);
+        ctx.beginPath();
+        ctx.strokeStyle = '#3b3222';
+        ctx.lineWidth = 1;
+        for (let x = 1; x < columns; x++) {
+          ctx.moveTo(left + x * cell, top);
+          ctx.lineTo(left + x * cell, top + rows * cell);
+        }
+        for (let y = 1; y < rows; y++) {
+          ctx.moveTo(left, top + y * cell);
+          ctx.lineTo(left + columns * cell, top + y * cell);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = '#a38045';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(left, top, columns * cell, rows * cell);
+        snake.forEach(([x, y], i) => {
+          ctx.fillStyle = i === 0 ? '#ffe4a8' : i % 2 ? '#c29858' : '#dbb475';
+          ctx.fillRect(left + x * cell + 2, top + y * cell + 2, cell - 4, cell - 4);
+        });
+        if (food) {
+          const x = left + (food[0] + .5) * cell, y = top + (food[1] + .5) * cell;
+          ctx.beginPath();
+          ctx.moveTo(x, y - 7);
+          ctx.lineTo(x + 7, y);
+          ctx.lineTo(x, y + 7);
+          ctx.lineTo(x - 7, y);
+          ctx.closePath();
+          ctx.fillStyle = '#ffdb83';
+          ctx.fill();
+        }
+      }
+
+      function stop(message) {
+        running = false;
+        play.disabled = false;
+        play.textContent = 'Ξανά';
+        status.textContent = `${message} · ${points} ${points === 1 ? 'πόντος' : 'πόντοι'}`;
+        if (document.activeElement === court) play.focus({ preventScroll: true });
+      }
+
+      function step() {
+        if (queued) {
+          heading = queued;
+          queued = null;
+        }
+        const next = [snake[0][0] + heading[0], snake[0][1] + heading[1]];
+        const [x, y] = next;
+        const ate = sameCell(next, food);
+        const occupied = ate ? snake : snake.slice(0, -1);
+        if (x < 0 || y < 0 || x >= columns || y >= rows || occupied.some(part => sameCell(part, next))) {
+          stop('Τέλος παιχνιδιού');
+          return;
+        }
+        snake.unshift(next);
+        if (!ate) {
+          snake.pop();
+          return;
+        }
+        score.textContent = String(++points);
+        const free = [];
+        for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
+          const cell = [column, row];
+          if (!snake.some(part => sameCell(part, cell))) free.push(cell);
+        }
+        food = free[Math.floor(Math.random() * free.length)] || null;
+        if (!food) stop('Το γήπεδο γέμισε');
+      }
+
+      function animate(now) {
+        if (previousTime !== null) elapsed += Math.min(50, now - previousTime);
+        previousTime = now;
+        const interval = Math.max(78, 165 - points * 4);
+        if (elapsed >= interval) {
+          elapsed -= interval;
+          step();
+          draw();
+        }
+        if (running) requestAnimationFrame(animate);
+      }
+
+      function turn(key) {
+        const next = directions[key];
+        if (!running || !next || queued || next === heading ||
+            (next[0] === -heading[0] && next[1] === -heading[1])) return;
+        queued = next;
+      }
+
+      play.onclick = () => {
+        snake = startingBody();
+        heading = directions.ArrowRight;
+        queued = null;
+        food = [10, 9];
+        points = elapsed = 0;
+        previousTime = null;
+        running = true;
+        score.textContent = '0';
+        status.textContent = 'Παιχνίδι σε εξέλιξη';
+        play.disabled = true;
+        court.focus({ preventScroll: true });
+        draw();
+        requestAnimationFrame(animate);
+      };
+      court.onkeydown = event => {
+        if (!directions[event.key]) return;
+        event.preventDefault();
+        if (!event.repeat) turn(event.key);
+      };
+      controls.onclick = event => {
+        const button = event.target.closest('[data-direction]');
+        if (button) turn(button.dataset.direction);
+      };
+      court.onpointerdown = event => {
+        if (!running || swipe) return;
+        swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        court.setPointerCapture(event.pointerId);
+      };
+      court.onpointerup = event => {
+        if (swipe?.id !== event.pointerId) return;
+        const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
+        swipe = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 14) return;
+        if (Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 'ArrowLeft' : 'ArrowRight');
+        else turn(dy < 0 ? 'ArrowUp' : 'ArrowDown');
+      };
+      court.onlostpointercapture = () => { swipe = null; };
+      document.addEventListener('visibilitychange', () => { previousTime = null; });
+      fitCourt(court, ctx, draw);
+    }
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready)
+        .then(({ active }) => active?.postMessage({ type: 'CACHE_PAGE', page: 'arcade.html' })).catch(() => {});
+    }
+  </script>
+</body>
+</html>

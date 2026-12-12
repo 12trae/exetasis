@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="specialties.js"></script>
   <script defer src="image-frames.js"></script>
+  <script defer src="question-data.js"></script>
+  <script defer src="cover-motion.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body class="awaiting-specialty on-specialties">
@@ -36,6 +38,7 @@
         <button data-page="bank"><span data-icon="grid"></span>Θέματα</button>
         <button data-page="stats"><span data-icon="chart"></span>Πρόοδος</button>
         <button data-page="settings"><span data-icon="settings"></span>Ρυθμίσεις</button>
+        <a class="teacher-link" href="teacher.html" aria-label="Για εκπαιδευτικούς"><span data-icon="layers" aria-hidden="true"></span><span class="teacher-label">Για εκπαιδευτικούς</span><span class="teacher-short" aria-hidden="true">Τάξη</span></a>
       </nav>
       <div class="rail-actions">
         <button id="theme-toggle" class="theme-toggle" type="button">
@@ -58,6 +61,10 @@
       </div>
       <div id="notice" class="notice hidden" role="status"></div>
       <section id="home" class="page hidden">
+        <section id="shared-set" class="shared-set" aria-labelledby="shared-title" hidden>
+          <div><h2 id="shared-title">Κοινοποιημένη εξάσκηση</h2><p id="shared-count"></p></div>
+          <button id="shared-start" class="primary" type="button">Έναρξη εξάσκησης →</button>
+        </section>
         <div class="exam-cover">
           <div class="cover-copy">
             <h1>Προσομοίωση εξέτασης</h1>
@@ -73,7 +80,9 @@
             </div>
             <p id="resume-note" class="muted small" hidden></p>
           </div>
-          <div class="cover-art" aria-hidden="true"></div>
+          <button id="cover-art" class="cover-art" type="button" aria-label="Δοκιμή εικονογράφησης">
+            <canvas id="cover-motion" aria-hidden="true" hidden></canvas>
+          </button>
         </div>
         <div class="home-workspace">
           <section aria-labelledby="study-title">
@@ -84,6 +93,7 @@
               <button data-mode="mistakes"><span class="mode-icon" data-icon="target"></span><span><strong>Τα λάθη μου</strong><small id="home-mistakes"></small></span><span class="mode-arrow" aria-hidden="true">→</span></button>
               <button data-page="bank"><span class="mode-icon" data-icon="grid"></span><span><strong>Τράπεζα θεμάτων</strong><small id="home-bank"></small></span><span class="mode-arrow" aria-hidden="true">→</span></button>
             </div>
+            <button type="button" id="quick-ten" class="text-button">Έναρξη γρήγορου τεστ 10 θεμάτων →</button>
           </section>
           <section class="home-progress" aria-labelledby="home-progress-title">
             <h2 id="home-progress-title">Η πρόοδός μου</h2>
@@ -96,6 +106,7 @@
               <div id="home-stats" class="stats"></div>
               <button class="text-button" data-page="stats">Αναλυτική πρόοδος <span aria-hidden="true">→</span></button>
             </div>
+            <button type="button" class="text-button" id="home-offline" data-page="settings">Λήψη θεμάτων εκτός σύνδεσης →</button>
           </section>
         </div>
 <div class="card rules">
@@ -113,10 +124,11 @@
         <div class="sectionhead">
           <h1 id="specialties-heading">Για ποια ειδικότητα προετοιμάζεσαι;</h1>
         </div>
-        <div class="specialty-search">
+        <form class="specialty-search" id="specialty-search-form" role="search">
           <label for="specialty-search">Αναζήτηση ειδικότητας</label>
           <input id="specialty-search" type="search" autocomplete="off" placeholder="π.χ. Ψύξη, Μαγειρική…">
-        </div>
+        </form>
+        <div id="recent-session" class="recent-session" hidden></div>
         <p id="specialty-empty" class="muted" role="status" hidden>Δεν βρέθηκε ειδικότητα.</p>
         <ul id="specialty-list" class="specialties"></ul>
       </section>
@@ -174,25 +186,24 @@
 </div>
 </section>
 <section id="results" class="page hidden">
-<div class="card"><span class="eyebrow" id="result-mode"></span>
+<div class="card result-report"><span class="eyebrow" id="result-mode"></span>
 <h1 id="resulttitle">
 </h1>
-<div class="stats">
-<div class="stat"><b id="grade"></b><span id="grade-label">τελικός /20</span>
+<div class="result-score">
+<div class="result-grade"><b id="grade"></b><span id="grade-label">τελικός /20</span>
 </div>
-<div class="stat"><b id="pct"></b>ποσοστό</div>
-<div class="stat"><b id="correct"></b>πλήρως σωστά</div>
+<p><b id="pct"></b> · <b id="correct"></b> πλήρως σωστά</p>
+<div id="result-art" class="result-art" aria-hidden="true"></div>
 </div>
-<p id="breakdown">
-</p>
+<div id="breakdown" class="result-parts"></div>
 <p id="detail" class="muted">
 </p>
-<div class="row"><button id="restart" class="primary">Νέα εξέταση</button><button id="homebutton">Αρχική</button><button data-page="stats">Πρόοδος</button>
+<div class="row"><button id="retry-questions" class="primary" hidden></button><button id="restart" class="primary">Νέα εξέταση</button><button id="homebutton">Αρχική</button><button data-page="stats">Πρόοδος</button>
 </div>
 </div>
 <div class="card">
 <div class="row between">
-<h2>Αναλυτικές απαντήσεις</h2><label><input id="wrongonly" type="checkbox" checked> Μόνο μη πλήρως σωστές</label>
+<h2>Αναλυτικές απαντήσεις</h2><label><input id="wrongonly" type="checkbox" checked> Λάθη και σημειωμένες</label>
 </div>
 <div id="review">
 </div>

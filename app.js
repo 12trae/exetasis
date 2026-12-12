@@ -1,19 +1,14 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const themeKey = 'exetasis-theme';
-const letters = ['Α', 'Β', 'Γ', 'Δ', 'Ε', 'ΣΤ', 'Ζ', 'Η', 'Θ', 'Ι', 'Κ', 'Λ'];
-const key = q => q.g + q.n;
 const fmt = n => n.toLocaleString('el-GR', { maximumFractionDigits: 2 });
 let pack, bank, gradedBank, exam, topics, KEY, examCount, examDuration, byId, data;
 let storageOK = true;
 let loadingPack = null;
+let sharedQuestions = [];
+let sharedPack = null;
 const memoryProgress = new Map();
-const banks = new Map();
-const imageParts = new Map();
-const loadingImageParts = new Map();
-const choiceLabels = q => q.t === 'tf' ? ['Σ', 'Λ'] : (q.choices || letters.slice(0, q.o));
-const matchLabels = q => q.labels || letters.slice(0, q.c.length);
-const modes={exam:'Προσομοίωση εξέτασης',study:'Μελέτη',quick:'Γρήγορο τεστ',mistakes:'Εξάσκηση λαθών',bookmarks:'Αποθηκευμένα θέματα'}, kind=q=>q.t==='match'?(q.multi?'Πολλαπλές αντιστοιχίσεις':'Αντιστοίχιση'):q.t==='tf'?'Σωστό / Λάθος':q.c.length>1?'Πολλαπλές σωστές επιλογές':'Μία σωστή επιλογή', group=q=>q.g==='T'?'Θεωρητική':'Πρακτική';
+const modes={exam:'Προσομοίωση εξέτασης',study:'Μελέτη',quick:'Γρήγορο τεστ',mistakes:'Εξάσκηση λαθών',bookmarks:'Αποθηκευμένα θέματα'}, kind=q=>q.t==='match'?(q.multi?'Πολλαπλές αντιστοιχίσεις':'Αντιστοίχιση'):q.t==='tf'?'Σωστό / Λάθος':q.c.length>1?'Πολλαπλές σωστές επιλογές':'Μία σωστή επιλογή';
 const icons={home:'<path d="m3 10 9-7 9 7v10H4V10m5 10v-7h6v7"/>',book:'<path d="M12 6v15M3 4c4-1 7 0 9 3 2-3 5-4 9-3v14c-4-1-7 0-9 3-2-3-5-4-9-3Z"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',chart:'<path d="M3 3v18h18M7 16l4-5 4 2 6-7"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/>',bolt:'<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'};
 Object.assign(icons, {
   layers: '<path d="m12 4 8 4-8 4-8-4 8-4Zm-8 8 8 4 8-4M4 16l8 4 8-4"/>',
@@ -96,7 +91,10 @@ function show(id) {
     button.classList.toggle('current', current);
     button.setAttribute('aria-current', current ? 'page' : 'false');
   });
-  if (id === 'home') renderHome();
+  if (id === 'home') {
+    renderHome();
+    refreshPackStatus();
+  }
   if (id === 'practice') practiceCount();
   if (id === 'bank') renderBank();
   if (id === 'stats') renderStats();
@@ -119,7 +117,16 @@ function route(id) {
   show(id);
   focusHeading();
 }
-function newSession(mode,qs){if(session()&&!confirm('Υπάρχει αποθηκευμένη συνεδρία. Να αντικατασταθεί;'))return;const started=Date.now();data.session={uid:started+'-'+Math.random().toString(36).slice(2),mode,ids:qs.map(key),answers:qs.map(blank),checked:qs.map(()=>false),idx:0,flags:[],started,deadline:mode==='exam'?started+examDuration:0};save();resume()}
+function newSession(mode, qs) {
+  if (!qs.length || session() && !confirm('Υπάρχει αποθηκευμένη συνεδρία. Να αντικατασταθεί;')) return false;
+  const started = Date.now();
+  data.session = { uid: started + '-' + Math.random().toString(36).slice(2), mode,
+    ids: qs.map(key), answers: qs.map(blank), checked: qs.map(() => false),
+    idx: 0, flags: [], started, deadline: mode === 'exam' ? started + examDuration : 0 };
+  save();
+  resume();
+  return true;
+}
 async function startExam() {
   const selected = pack;
   if (!navigator.onLine && location.protocol !== 'file:' &&
@@ -135,47 +142,34 @@ async function startExam() {
 }
 function resume(){if(!session())return;show('exam');render();focusHeading();tick()}
 function tick(){const s=session();if(!s)return;if(s.mode==='exam'){const remain=Math.max(0,Math.ceil((s.deadline-Date.now())/1000));$('timer').textContent=[Math.floor(remain/3600),Math.floor(remain%3600/60),remain%60].map(n=>String(n).padStart(2,'0')).join(':');$('timer').classList.toggle('urgent',remain<300);if(!remain)finish(true)}else $('timer').textContent='Χωρίς χρόνο'}
-function loadImagePart(id) {
-  if (imageParts.has(id)) {
-    const data = imageParts.get(id);
-    imageParts.delete(id);
-    imageParts.set(id, data);
-    return Promise.resolve(data);
-  }
-  if (!loadingImageParts.has(id)) {
-    const task = loadScript(`packs/${id}.js`, () => globalThis.exetasisImages?.[id])
-      .then(images => {
-        delete globalThis.exetasisImages[id];
-        imageParts.set(id, images);
-        if (imageParts.size > 4) imageParts.delete(imageParts.keys().next().value);
-        return images;
-      }).finally(() => loadingImageParts.delete(id));
-    loadingImageParts.set(id, task);
-  }
-  return loadingImageParts.get(id);
-}
-
 function pics(q, parent) {
-  const partId = `${pack.id}-${q.imagePart}`;
-  const frameIndex = (q.g === 'P' ? 150 : 0) + q.n - 1;
-  const frameWidth = QUESTION_FRAME_WIDTHS[pack.id]?.[frameIndex] ?? 100;
+  const item = pack;
+  const partId = `${item.id}-${q.imagePart}`;
+  const frameWidth = questionFrame(item.id, q);
   const images = q.imgs || imageParts.get(partId)?.[q.imageIndex];
   if (images) {
     renderImages(q, parent, images, frameWidth);
     return;
   }
   const status = document.createElement('div');
-  status.className = 'image-load';
+  status.className = 'image-load image-placeholder';
   status.setAttribute('role', 'status');
   status.textContent = 'Φόρτωση θέματος…';
+  if (parent.id === 'question') {
+    const height = questionRatios.get(q)?.reduce((total, ratio) => total + ratio, 0);
+    if (height) {
+      status.style.aspectRatio = String(frameWidth / 100 / height);
+      status.style.marginBottom = `${q.pages.length * 9 + 20}px`;
+    }
+  }
   parent.replaceChildren(status);
-  loadImagePart(partId).then(part => {
+  questionImages(item, q).then(images => {
     if (parent.firstChild !== status) return;
-    const images = part[q.imageIndex];
-    if (!images?.length) throw Error('Missing question image');
     renderImages(q, parent, images, frameWidth);
   }).catch(() => {
     if (parent.firstChild !== status) return;
+    status.classList.remove('image-placeholder');
+    status.removeAttribute('style');
     status.textContent = 'Το θέμα δεν φορτώθηκε. Χρειάζεται σύνδεση ή αποθηκευμένη ειδικότητα.';
     status.append(makeButton('Επανάληψη', () => pics(q, parent)));
   });
@@ -189,6 +183,11 @@ function renderImages(q, parent, images, frameWidth) {
     img.className = 'questionimg';
     img.src = src;
     img.alt = `Ερώτηση ${q.n} · ${group(q)}, σελίδα ${q.pages[index]}`;
+    const ratio = questionRatios.get(q)?.[index];
+    if (ratio) {
+      img.width = 2048;
+      img.height = Math.round(ratio * 2048);
+    }
     img.decoding = 'async';
     const button = document.createElement('button');
     button.type = 'button';
@@ -286,20 +285,6 @@ function renderAnswers() {
     feedback.textContent = (ok ? 'Σωστή απάντηση. ' : 'Μη πλήρως σωστή. ') + solutionText(q);
   }
 }
-function answerText(q, answer) {
-  if (q.t === 'match') {
-    const labels = matchLabels(q);
-    return answer.map((value, i) => labels[i] + ' → ' + (Array.isArray(value) ? value.join(', ') : value ?? '—')).join(' · ');
-  }
-  if (q.t === 'tf') return answer.map(value => value === 'Σ' ? 'Σωστό' : 'Λάθος').join(', ') || '—';
-  return answer.join(', ') || '—';
-}
-function solutionText(q) {
-  const answer = q.ungraded ? q.printedAnswer : answerText(q, q.c);
-  const pages = q.answerPages || (q.answerPage ? [q.answerPage] : []);
-  const reference = pages.length ? ' (σελ. ' + pages.join(', ') + ')' : '';
-  return 'Λύση PDF: ' + answer + reference + (q.note ? ' · ' + q.note : '');
-}
 function checkAnswer(){const s=session();if(!s||!immediate(s)||s.checked[s.idx]||!complete(question(),s.answers[s.idx]))return;s.checked[s.idx]=true;save();renderAnswers();nav()}
 function nav(){const s=session(),n=s.answers.filter((a,i)=>complete(question(i),a)).length;$('count').textContent=`Απαντημένες: ${n}/${s.ids.length}`;$('progress').max=s.ids.length;$('progress').value=n;const el=$('nav');el.replaceChildren();s.ids.forEach((id,i)=>{const q=byId.get(id),b=makeButton(String(i+1),()=>go(i));b.className=(complete(q,s.answers[i])?'answered ':'')+(i===s.idx?'active ':'')+(q.g==='P'?'part ':'')+(s.flags.includes(i)?'flagged':'');b.setAttribute('aria-label',`Ερώτηση ${i+1}${complete(q,s.answers[i])?', απαντημένη':''}${s.flags.includes(i)?', επανέλεγχος':''}`);if(i===s.idx)b.setAttribute('aria-current','step');el.append(b)})}
 function go(i){const s=session();if(!s||i<0||i>=s.ids.length)return;s.idx=i;save();render();window.scrollTo(0,0);focusHeading()}
@@ -327,8 +312,95 @@ function finish(timeout = false) {
   }
   showResult(result);
 }
-function showResult(s){result=s;const r=calculate(s),official=s.mode==='exam';$('result-mode').textContent=modes[s.mode];$('resulttitle').textContent=official?(r.pass?'Επιτυχών / Επιτυχούσα':'Αποτυχών / Αποτυχούσα'):'Ολοκλήρωση εξάσκησης';$('resulttitle').className=official?(r.pass?'good':'bad'):'';$('grade').textContent=official?String(Math.round(r.raw)):fmt(r.raw);$('grade-label').textContent=official?'τελικός /20':'ενδεικτικός /20';$('pct').textContent=fmt(r.raw*5)+'%';$('correct').textContent=`${r.full}/${s.ids.length}`;$('breakdown').textContent=official?`Θεωρία: ${fmt(r.t)}/${exam.theory} (${fmt(r.t/exam.theory*20)}/20) · Πρακτική: ${fmt(r.p)}/${exam.practical*5} (${fmt(r.p/(exam.practical*5)*20)}/20).`:'Βαθμός εξάσκησης: ισοβαρή θέματα, όχι επίσημη βαθμολογία.';$('detail').textContent=`Ακριβής βαθμός: ${fmt(r.raw)}/20. Κενές ερωτήσεις: ${s.answers.filter(a=>!any(a)).length}. ${s.timeout?'Έληξε ο διαθέσιμος χρόνος. ':''}${official?'Κριτήριο επιτυχίας: 50% πριν τη στρογγυλοποίηση.':''}`;$('restart').textContent=official?'Νέα τυχαία εξέταση':'Νέα εξάσκηση';$('wrongonly').checked=true;show('results');review();focusHeading()}
-function review(){if(!result)return;const s=result,r=calculate(s),el=$('review');el.replaceChildren();s.ids.forEach((id,i)=>{const q=byId.get(id),v=r.vals[i];if($('wrongonly').checked&&v===max(q))return;const d=document.createElement('details');d.className='review';const summary=document.createElement('summary');summary.className=v===max(q)?'good':'bad';summary.textContent=`${i+1}. ${group(q)} · PDF #${q.n} · ${fmt(v)}/${max(q)}`;const info=document.createElement('p');info.textContent='Απάντησες: '+answerText(q,s.answers[i]);const correct=document.createElement('p');correct.className='good';correct.textContent=solutionText(q);const images=document.createElement('div');const b=makeButton(data.bookmarks.includes(id)?'★ Αποθηκευμένη':'☆ Αποθήκευση',()=>{b.textContent=toggleBookmark(q)?'★ Αποθηκευμένη':'☆ Αποθήκευση'});d.append(summary,info,correct,b,images);d.addEventListener('toggle',()=>{if(d.open&&!images.childElementCount)pics(q,images);else if(!d.open)images.replaceChildren()});el.append(d)});if(!el.childElementCount)el.textContent='Δεν υπάρχουν λάθη.'}
+function retryPool(session, values) {
+  const flagged = new Set(session.flags || []);
+  return session.ids.map(id => byId.get(id)).filter((q, i) =>
+    values[i] < max(q) || flagged.has(i));
+}
+
+function showResult(s) {
+  result = s;
+  const r = calculate(s), official = s.mode === 'exam';
+  $('result-mode').textContent = modes[s.mode];
+  $('resulttitle').textContent = official ? (r.pass ? 'Επιτυχών / Επιτυχούσα' : 'Αποτυχών / Αποτυχούσα') : 'Ολοκλήρωση εξάσκησης';
+  $('resulttitle').className = official ? (r.pass ? 'good' : 'bad') : '';
+  $('grade').textContent = official ? String(Math.round(r.raw)) : fmt(r.raw);
+  $('grade-label').textContent = official ? 'τελικός /20' : 'ενδεικτικός /20';
+  $('pct').textContent = fmt(r.raw * 5) + '%';
+  $('correct').textContent = `${r.full}/${s.ids.length}`;
+  $('result-art').style.backgroundImage = `url("${pack.art}")`;
+  const parts = $('breakdown');
+  parts.replaceChildren();
+  for (const [direction, label, points] of [['T', 'Θεωρία', r.t], ['P', 'Πρακτική', r.p]]) {
+    const available = s.ids.map(id => byId.get(id)).filter(q => q.g === direction)
+      .reduce((sum, q) => sum + max(q), 0);
+    if (!available) continue;
+    const part = document.createElement('div');
+    const heading = document.createElement('strong');
+    const ratio = document.createElement('b');
+    const bar = document.createElement('progress');
+    heading.textContent = label;
+    ratio.textContent = `${fmt(points)}/${available}${official ? ' · ' + fmt(points / available * 20) + '/20' : ''}`;
+    bar.max = available;
+    bar.value = points;
+    bar.setAttribute('aria-label', label);
+    part.append(heading, ratio, bar);
+    parts.append(part);
+  }
+  $('detail').textContent = `Ακριβής βαθμός: ${fmt(r.raw)}/20. Κενές ερωτήσεις: ${s.answers.filter(a => !any(a)).length}. ${s.timeout ? 'Έληξε ο διαθέσιμος χρόνος. ' : ''}${official ? 'Κριτήριο επιτυχίας: 50% πριν τη στρογγυλοποίηση.' : 'Ισοβαρή θέματα εξάσκησης.'}`;
+  const retry = retryPool(s, r.vals);
+  $('retry-questions').hidden = !retry.length;
+  $('retry-questions').textContent = `Δεύτερος γύρος · ${retry.length} ${retry.length === 1 ? 'θέμα' : 'θέματα'} →`;
+  $('retry-questions').onclick = () => newSession('study', retry);
+  $('restart').classList.toggle('primary', !retry.length);
+  $('restart').textContent = official ? 'Νέα τυχαία εξέταση' : 'Νέα εξάσκηση';
+  $('wrongonly').checked = true;
+  show('results');
+  review();
+  focusHeading();
+}
+
+function review() {
+  if (!result) return;
+  const s = result, r = calculate(s), list = $('review');
+  const flagged = new Set(s.flags || []);
+  list.replaceChildren();
+  s.ids.forEach((id, i) => {
+    const q = byId.get(id), value = r.vals[i];
+    if ($('wrongonly').checked && value === max(q) && !flagged.has(i)) return;
+    const item = document.createElement('article');
+    item.className = 'review';
+    const title = document.createElement('h3');
+    title.className = value === max(q) ? 'good' : 'bad';
+    title.textContent = `${i + 1}. ${group(q)} · PDF #${q.n} · ${fmt(value)}/${max(q)}${flagged.has(i) ? ' · Επανέλεγχος' : ''}`;
+    const answers = document.createElement('dl');
+    answers.className = 'review-answers';
+    for (const [label, text] of [['Η απάντησή σου', answerText(q, s.answers[i])], ['Επίσημη λύση', solutionText(q)]]) {
+      const box = document.createElement('div');
+      const heading = document.createElement('dt');
+      const value = document.createElement('dd');
+      heading.textContent = label;
+      value.textContent = text;
+      box.append(heading, value);
+      answers.append(box);
+    }
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    const images = document.createElement('div');
+    summary.textContent = 'Προβολή εκφώνησης';
+    details.append(summary, images);
+    details.ontoggle = () => {
+      if (details.open && !images.childElementCount) pics(q, images);
+      if (!details.open) images.replaceChildren();
+    };
+    const bookmark = makeButton(data.bookmarks.includes(id) ? '★ Αποθηκευμένη' : '☆ Αποθήκευση', () => {
+      bookmark.textContent = toggleBookmark(q) ? '★ Αποθηκευμένη' : '☆ Αποθήκευση';
+    });
+    item.append(title, answers, details, bookmark);
+    list.append(item);
+  });
+  if (!list.childElementCount) list.textContent = 'Δεν υπάρχουν θέματα για επανέλεγχο.';
+}
 function category(q){const v=data.stats[key(q)];return !v?'new':!v.lastCorrect?'wrong':v.streak>=3?'mastered':'learning'}
 function practicePool(){const mode=$('mode').value;return gradedBank.filter(q=>($('direction').value==='all'||q.g===$('direction').value)&&($('topic').value==='all'||q.topic===$('topic').value)&&($('kind').value==='all'||q.t===$('kind').value)&&(mode!=='mistakes'||category(q)==='wrong')&&(mode!=='bookmarks'||data.bookmarks.includes(key(q))))}
 function practiceCount(){const n=practicePool().length;$('practice-count').textContent=`${n} διαθέσιμα θέματα${n?'':' — άλλαξε τα φίλτρα ή ολοκλήρωσε μία εξέταση.'}`;$('start-practice').disabled=!n}
@@ -373,9 +445,14 @@ function renderPack() {
   $('home-bank').textContent = bank.length + ' θέματα με τις επίσημες λύσεις';
   $('home-coverage').max = gradedBank.length;
   $('pack-source').textContent = 'Πηγή θεμάτων · ' + pack.source;
-  const cover = document.querySelector('.cover-art');
+  const cover = $('cover-art');
+  delete cover.dataset.playing;
+  $('cover-motion').hidden = true;
   cover.style.backgroundImage = pack.art ? `url("${pack.art}")` : '';
-  cover.classList.toggle('specialty-plate', pack.id !== 'hvac' && Boolean(pack.art));
+  cover.onclick = () => animateCover(cover, pack);
+  cover.classList.toggle('specialty-plate', Boolean(pack.art));
+  cover.hidden = !pack.art;
+  $('shared-set').hidden = sharedPack !== pack.id;
   $('pack-rules-note').textContent = pack.note || '';
   $('pack-rules-note').hidden = !pack.note;
   for (const id of ['topic', 'bank-topic']) {
@@ -393,43 +470,11 @@ function renderPack() {
   result = null;
 }
 
-function loadScript(file, read) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = file;
-    script.onload = () => {
-      script.remove();
-      const value = read();
-      if (value) resolve(value);
-      else reject(Error('Content unavailable'));
-    };
-    script.onerror = () => {
-      script.remove();
-      reject(Error('Content unavailable'));
-    };
-    document.head.append(script);
-  });
-}
-
-function loadBank(item) {
-  if (!banks.has(item.id)) {
-    const pending = loadScript(item.bankFile, () => {
-      const questions = globalThis.exetasisBanks?.[item.id] ||
-        (item.id === 'hvac' && typeof BANK !== 'undefined' ? BANK : null);
-      return questions?.length === item.count ? questions : null;
-    }).catch(error => {
-      banks.delete(item.id);
-      throw error;
-    });
-    banks.set(item.id, pending);
-  }
-  return banks.get(item.id);
-}
-
-async function choosePack(item, button) {
+async function choosePack(item, button, followup) {
   if (loadingPack) return;
   if (pack?.id === item.id) {
     route('home');
+    followup?.();
     return;
   }
   loadingPack = item.id;
@@ -450,6 +495,7 @@ async function choosePack(item, button) {
     exam = pack.exam;
     topics = pack.topics;
     KEY = pack.storageKey;
+    try { localStorage.setItem('exetasis-last-pack', pack.id); } catch {}
     examCount = exam.theory + exam.practical;
     examDuration = exam.minutes * 60_000;
     byId = new Map(bank.map(question => [key(question), question]));
@@ -468,6 +514,7 @@ async function choosePack(item, button) {
     route('home');
     if (!storageOK) notice('Η τοπική πρόοδος δεν μπόρεσε να διαβαστεί ή να αποθηκευτεί.');
     tick();
+    followup?.();
   } catch {
     if (page === 'specialties') {
       notice('Η ειδικότητα δεν φορτώθηκε. Άνοιξέ την με σύνδεση και αποθήκευσέ την από τις Ρυθμίσεις για χρήση εκτός σύνδεσης.');
@@ -494,6 +541,23 @@ function renderSpecialties() {
   const normalize = value => value.toLocaleLowerCase('el').normalize('NFD')
     .replace(/\p{M}/gu, '').replaceAll('ς', 'σ');
   const words = normalize($('specialty-search').value.trim()).split(/\s+/);
+  const recent = $('recent-session');
+  recent.replaceChildren();
+  recent.hidden = Boolean(words[0]);
+  if (!recent.hidden) {
+    let lastId;
+    try { lastId = localStorage.getItem('exetasis-last-pack'); } catch {}
+    const item = SPECIALTIES.find(item => item.id === lastId && hasSession(item))
+      || SPECIALTIES.find(hasSession);
+    if (item) {
+      const resumeButton = makeButton('Συνέχεια · ' + item.shortName + ' →',
+        () => choosePack(item, resumeButton, () => { if (session()) resume(); }));
+      resumeButton.className = 'primary';
+      recent.append(resumeButton);
+    } else {
+      recent.hidden = true;
+    }
+  }
   const matches = SPECIALTIES.filter(item => {
     const names = normalize(item.name + ' ' + item.shortName);
     return words.every(word => names.includes(word));
@@ -519,6 +583,59 @@ function renderSpecialties() {
   }
 }
 $('specialty-search').addEventListener('input', renderSpecialties);
+const specialtyForm = $('specialty-search-form');
+specialtyForm.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing) {
+    event.preventDefault();
+    specialtyForm.requestSubmit();
+  }
+});
+specialtyForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const code = $('specialty-search').value.trim();
+  if (code === '000') {
+    location.href = 'arcade.html';
+  } else if (code === '121' || code === '404') {
+    location.href = 'arcade.html?code=' + code;
+  }
+});
+
+$('quick-ten').onclick = () => newSession('quick', shuffle(gradedBank.slice()).slice(0, 10));
+$('home-offline').onclick = () => {
+  route('settings');
+  $('download-pack').scrollIntoView({ block: 'center' });
+};
+
+function openSharedSet() {
+  const code = new URLSearchParams(location.search).get('set');
+  if (code === null) return;
+  const assignment = readAssignment(code);
+  const button = assignment && [...$('specialty-list').querySelectorAll('button')]
+    .find(button => button.dataset.specialty === assignment.item.id);
+  if (!button) {
+    notice('Ο σύνδεσμος εξάσκησης δεν είναι έγκυρος.');
+    return;
+  }
+  choosePack(assignment.item, button, () => {
+    const questions = assignment.ids.map(id => byId.get(id));
+    if (questions.some(q => !q || q.ungraded)) {
+      notice('Ο σύνδεσμος περιέχει θέμα που δεν είναι διαθέσιμο για εξάσκηση.');
+      return;
+    }
+    sharedQuestions = questions;
+    sharedPack = pack.id;
+    $('shared-set').hidden = false;
+    $('shared-count').textContent = `${questions.length} θέματα · ${pack.shortName}`;
+    $('shared-start').focus();
+  });
+}
+
+$('shared-start').onclick = () => {
+  if (sharedPack !== pack.id || !newSession('quick', sharedQuestions)) return;
+  const url = new URL(location.href);
+  url.searchParams.delete('set');
+  history.replaceState(null, '', url.href);
+};
 
 function applyTheme(theme) {
   const light = theme === 'light';
@@ -564,6 +681,9 @@ function askWorker(type, id, timeout) {
 function setPackStatus(message, disabled = false) {
   $('pack-offline-state').textContent = message;
   $('download-pack').disabled = disabled;
+  $('home-offline').textContent = message === 'Η ειδικότητα έχει αποθηκευτεί.'
+    ? 'Διαθέσιμη εκτός σύνδεσης ✓'
+    : message === 'Η ειδικότητα αποθηκεύεται…' ? 'Λήψη θεμάτων…' : 'Λήψη θεμάτων εκτός σύνδεσης →';
 }
 
 async function refreshPackStatus() {
@@ -604,7 +724,7 @@ function offlineReady() {
   offlineAvailable = true;
   updateConnection();
   $('offline-state').textContent = 'Η εφαρμογή είναι έτοιμη για χρήση εκτός σύνδεσης. Αποθήκευσε χωριστά τις ειδικότητες που θέλεις.';
-  if (page === 'settings') refreshPackStatus();
+  if (page === 'settings' || page === 'home') refreshPackStatus();
 }
 async function prepareOffline() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') {
@@ -634,12 +754,13 @@ async function prepareOffline() {
 }
 prepareOffline();
 navigator.serviceWorker?.addEventListener('controllerchange', () => {
-  if (page === 'settings') refreshPackStatus();
+  if (page === 'settings' || page === 'home') refreshPackStatus();
 });
 window.addEventListener('online', () => { if (page === 'settings') refreshPackStatus(); });
 window.addEventListener('offline', () => { if (page === 'settings') refreshPackStatus(); });
 applyTheme(document.documentElement.dataset.theme);
 show('specialties');
+openSharedSet();
 interval = setInterval(tick, 1000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') tick();
