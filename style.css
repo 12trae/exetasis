@@ -387,23 +387,69 @@ button.text-button:hover:enabled { background: transparent; color: var(--accent-
 .questionimg { display: block; width: 100%; height: auto; filter: var(--pdf-filter); }
 .image-open > .questionimg { width: var(--question-image-width, 100%); max-width: none; }
 body:has(#paper-original:checked) .questionimg { filter: none; }
-.image-hint { display: flex; align-items: center; gap: 7px; margin-top: 3px; color: var(--quiet); font-size: .78rem; }
-.image-hint svg { width: 17px; height: 17px; flex: none; }
-.image-load { display: grid; justify-items: start; gap: 8px; padding: 14px; color: var(--quiet); font-size: .88rem; background: var(--surface); border-radius: var(--radius); }
-#question .image-placeholder { width: min(100%, 740px); min-height: 32px; place-content: center; background: var(--image-bg); border: 1px solid var(--line); }
-.large-images #question .image-placeholder { width: 100%; }
+.question-stem {
+  color: var(--ink);
+  font-size: clamp(1.05rem, .98rem + .34vw, 1.23rem);
+  line-height: 1.6;
+  margin: 0 0 .45rem;
+  overflow-wrap: anywhere;
+}
+.question-label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: first baseline;
+  gap: .65rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.question-letter {
+  color: var(--accent);
+  font-size: .86em;
+  min-width: 1.5em;
+  font-weight: 700;
+}
+.diagram-group { display: grid; justify-items: start; gap: 6px; margin-block: 8px; }
+.diagram-group:empty { margin: 0; }
+.diagram-group .diagram-image { width: auto; max-width: 100%; height: auto; }
+.diagram-group .image-open { width: fit-content; max-width: 100%; }
+.large-images .diagram-group .image-open { width: min(100%, 740px); }
+.large-images .diagram-group .image-open > img { width: 100%; }
+.matching-reference { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 1rem; }
+.question-column { min-width: 0; }
+.question-column h3, .matching-heading {
+  color: var(--quiet);
+  font-size: .82rem;
+  margin: .55rem 0 .45rem;
+}
+.question-options { list-style: none; padding: 0; margin: 0; }
+.question-options > li { border-top: 1px solid var(--line); padding: .6rem 0; line-height: 1.5; }
+.diagram-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: .55rem; }
 .choices button[aria-pressed="true"], .utility button[aria-pressed="true"] { transition: background-color .12s, border-color .12s; }
 .pack-offline { margin-block: 15px; }
 .pack-offline p { margin-top: 6px; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(64px, 100%), 1fr)); gap: 8px; margin-block: 12px; }
 .choices button { min-height: 50px; font-size: 1rem; }
 .choices button:disabled { opacity: .7; }
-.match { display: grid; grid-template-columns: 42px minmax(0, 200px); align-items: center; margin: 8px 0; }
-.match:has(.match-options) { grid-template-columns: 42px minmax(0, 1fr); align-items: start; }
-.match:has(.match-options) > span { padding-top: 10px; }
-.match.match-text-labels { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+.typed-choices { grid-template-columns: minmax(0, 1fr); }
+.typed-choices .answer-choice { width: 100%; text-align: left; padding: .65rem .85rem; line-height: 1.45; }
+.choice-card { min-width: 0; }
+.choice-card .diagram-group { margin-inline-start: 2rem; }
+.typed-choices .choice-zoom { min-height: 34px; margin: .25rem .25rem 0 0; font-size: .79rem; }
+.match {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: .75rem;
+  border-top: 1px solid var(--line);
+  padding: .7rem 0;
+}
+.match > select { width: 100%; min-width: 0; }
+.match-statement { min-width: 0; }
 .match-options { display: flex; flex-wrap: wrap; gap: 6px; }
 .match-options button { min-width: 44px; }
+@media (max-width: 550px) {
+  .match { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+}
 .utility { margin-top: 16px; justify-content: flex-start; }
 .utility button { border-color: var(--line); }
 .utility button[aria-pressed="true"] { border-color: var(--accent); }

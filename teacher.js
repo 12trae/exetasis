@@ -126,7 +126,7 @@ function renderSet() {
     summary.textContent = item.topics[q.topic] || 'Προεπισκόπηση';
     preview.append(summary, figures);
     preview.ontoggle = () => {
-      if (preview.open && !figures.childElementCount) showImages(item, q, figures);
+      if (preview.open && !figures.childElementCount) showPreview(item, q, figures);
       if (!preview.open) figures.replaceChildren();
     };
     const swap = control('Αλλαγή', () => {
@@ -160,34 +160,8 @@ $('teacher-replace-form').onsubmit = event => {
   $('teacher-set').children[replacing].querySelector('button').focus();
 };
 
-function questionImage(source, q, index) {
-  const image = new Image();
-  image.src = source;
-  image.alt = `PDF #${q.n} · Σελίδα ${q.pages[index]}`;
-  return image;
-}
-
-async function showImages(pack, q, parent) {
-  const loading = document.createElement('p');
-  loading.textContent = 'Φόρτωση εκφώνησης…';
-  parent.replaceChildren(loading);
-  try {
-    const sources = await questionImages(pack, q);
-    if (parent.firstChild !== loading) return;
-    parent.replaceChildren(...sources.map((source, i) => {
-      const figure = document.createElement('figure');
-      figure.className = 'teacher-figure';
-      figure.style.setProperty('--teacher-frame', `${10000 / questionFrame(pack.id, q)}%`);
-      const image = questionImage(source, q, i);
-      image.className = 'questionimg';
-      figure.append(image);
-      return figure;
-    }));
-  } catch {
-    if (parent.firstChild !== loading) return;
-    loading.textContent = 'Η εικόνα χρειάζεται σύνδεση ή προηγούμενη λήψη.';
-    loading.append(' ', control('Επανάληψη', () => showImages(pack, q, parent)));
-  }
+function showPreview(pack, q, parent) {
+  showQuestion(pack, q, parent).catch(() => {});
 }
 
 const projector = $('teacher-present');
@@ -222,7 +196,7 @@ function project() {
   $('teacher-next').disabled = presented === selected.length - 1;
   projector.scrollTop = 0;
   title.focus();
-  showImages(item, q, $('teacher-present-images'));
+  showPreview(item, q, $('teacher-present-images'));
 }
 
 $('teacher-print').onclick = () => printSet(false);
@@ -251,12 +225,7 @@ async function printSet(answerKey) {
       const title = document.createElement('h2');
       title.textContent = `${i + 1}. ${group(q)} · PDF #${q.n}`;
       block.append(title);
-      if (!answerKey) {
-        const sources = await questionImages(pack, q);
-        const images = sources.map((source, index) => questionImage(source, q, index));
-        await Promise.all(images.map(image => image.decode()));
-        block.append(...images);
-      }
+      if (!answerKey) await showQuestion(pack, q, block.appendChild(document.createElement('div')));
       const text = document.createElement('p');
       text.textContent = answerKey ? solutionText(q) : 'Απάντηση ____________________________________';
       block.append(text);

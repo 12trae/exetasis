@@ -12,7 +12,7 @@ const letters = ['Α', 'Β', 'Γ', 'Δ', 'Ε', 'ΣΤ', 'Ζ', 'Η', 'Θ', 'Ι', '
 
 const choiceLabels = q => q.t === 'tf' ? ['Σ', 'Λ'] : (q.choices || letters.slice(0, q.o));
 
-const matchLabels = q => q.labels || letters.slice(0, q.c.length);
+const matchLabels = q => q.labels || q.displayLabels || letters.slice(0, q.c.length);
 
 function loadScript(file, read) {
   return new Promise((resolve, reject) => {
@@ -35,10 +35,8 @@ function loadScript(file, read) {
 function loadBank(item) {
   if (!banks.has(item.id)) {
     const pending = loadScript(item.bankFile, () => {
-      const questions = globalThis.exetasisBanks?.[item.id] ||
-        (item.id === 'hvac' && typeof BANK !== 'undefined' ? BANK : null);
+      const questions = globalThis.exetasisBanks?.[item.id];
       if (questions?.length !== item.count) return null;
-      prepareQuestionRatios(item.id, questions);
       return questions;
     }).catch(error => {
       banks.delete(item.id);
@@ -58,7 +56,7 @@ function loadImagePart(id) {
     return Promise.resolve(data);
   }
   if (!loadingImageParts.has(id)) {
-    const task = loadScript(`packs/${id}.js`, () => globalThis.exetasisImages?.[id])
+    const task = loadScript(`typed-packs/${id}.js`, () => globalThis.exetasisImages?.[id])
       .then(images => {
         delete globalThis.exetasisImages[id];
         imageParts.set(id, images);
@@ -74,10 +72,20 @@ function loadImagePart(id) {
 function answerText(q, answer) {
   if (q.t === 'match') {
     const labels = matchLabels(q);
-    return answer.map((value, i) => labels[i] + ' → ' + (Array.isArray(value) ? value.join(', ') : value ?? '—')).join(' · ');
+    return answer.map((value, i) => {
+      const selected = Array.isArray(value) ? value : value === null ? [] : [value];
+      return labels[i] + ' → ' + (selected.map(index => {
+        const text = q.rightText[index - 1];
+        return text ? index + ' (' + text + ')' : index;
+      }).join(', ') || '—');
+    }).join(' · ');
   }
   if (q.t === 'tf') return answer.map(value => value === 'Σ' ? 'Σωστό' : 'Λάθος').join(', ') || '—';
-  return answer.join(', ') || '—';
+  const labels = choiceLabels(q);
+  return answer.map(label => {
+    const text = q.optionText[labels.indexOf(label)];
+    return text ? label + ' (' + text + ')' : label;
+  }).join(', ') || '—';
 }
 function solutionText(q) {
   const answer = q.ungraded ? q.printedAnswer : answerText(q, q.c);
@@ -88,31 +96,11 @@ function solutionText(q) {
 
 const group = q => q.g === 'T' ? 'Θεωρητική' : 'Πρακτική';
 
-const questionRatios = new WeakMap();
-
-function prepareQuestionRatios(id, questions) {
-  const raw = atob(QUESTION_IMAGE_RATIOS[id] || '');
-  if (raw.length !== questions.reduce((sum, q) => sum + q.pages.length * 2, 0)) return;
-  let offset = 0;
-  for (const q of questions) {
-    questionRatios.set(q, q.pages.map(() => {
-      const ratio = (raw.charCodeAt(offset) + 256 * raw.charCodeAt(offset + 1)) / 2048;
-      offset += 2;
-      return ratio;
-    }));
-  }
-}
-
-function questionFrame(id, q) {
-  const index = (q.g === 'P' ? 150 : 0) + q.n - 1;
-  return QUESTION_FRAME_WIDTHS[id]?.[index] ?? 100;
-}
-
 function questionImages(item, q) {
-  return q.imgs ? Promise.resolve(q.imgs) :
-    loadImagePart(`${item.id}-${q.imagePart}`).then(part => {
+  if (!q.figures?.length) return Promise.resolve([]);
+  return loadImagePart(`${item.id}-${q.imagePart}`).then(part => {
       const images = part[q.imageIndex];
-      if (!images?.length) throw Error('Missing question image');
+      if (images?.length !== q.figures.length) throw Error('Missing diagram');
       return images;
     });
 }

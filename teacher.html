@@ -28,8 +28,6 @@
     #teacher-set li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
     #teacher-set details { grid-column: 1 / -1; }
     #teacher-set summary { color: var(--accent); cursor: pointer; min-height: 34px; padding: 4px 0; }
-    .teacher-figure { margin: 10px 0; max-width: 900px; overflow: hidden; border: 1px solid var(--line); }
-    .teacher-figure img { width: var(--teacher-frame, 100%); max-width: none; }
     #teacher-present, #teacher-share, #teacher-replace { max-width: min(calc(100% - 24px), 1060px); max-height: 90dvh; margin: auto; padding: 18px; background: var(--canvas); color: var(--ink); border: 1px solid var(--line); }
     #teacher-present { width: 100%; }
     #teacher-present::backdrop, #teacher-share::backdrop, #teacher-replace::backdrop { background: var(--viewer-backdrop); }
@@ -49,12 +47,14 @@
       #print-root h2 { font-size: 11pt; margin: 2mm 0; break-after: avoid; }
       #print-root p { margin: 1mm 0 3mm; font-size: 10pt; }
       #print-root article { break-inside: avoid; margin: 5mm 0; }
-      #print-root img { display: block; width: auto; max-width: 100%; max-height: 145mm; object-fit: contain; margin: 2mm 0; break-inside: avoid; }
+      #print-root img { display: block; width: auto; max-width: 100%; max-height: 145mm; object-fit: contain; margin: 2mm 0; break-inside: avoid; filter: none; }
+      #print-root :is(.question-stem, .question-label, .question-letter, .question-column h3) { color: black; }
+      #print-root .question-options { font-size: 10pt; }
     }
   </style>
   <script defer src="specialties.js"></script>
-  <script defer src="image-frames.js"></script>
   <script defer src="question-data.js"></script>
+  <script defer src="question-view.js"></script>
   <script defer src="teacher.js"></script>
 </head>
 <body>

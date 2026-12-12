@@ -142,70 +142,24 @@ async function startExam() {
 }
 function resume(){if(!session())return;show('exam');render();focusHeading();tick()}
 function tick(){const s=session();if(!s)return;if(s.mode==='exam'){const remain=Math.max(0,Math.ceil((s.deadline-Date.now())/1000));$('timer').textContent=[Math.floor(remain/3600),Math.floor(remain%3600/60),remain%60].map(n=>String(n).padStart(2,'0')).join(':');$('timer').classList.toggle('urgent',remain<300);if(!remain)finish(true)}else $('timer').textContent='Χωρίς χρόνο'}
-function pics(q, parent) {
-  const item = pack;
-  const partId = `${item.id}-${q.imagePart}`;
-  const frameWidth = questionFrame(item.id, q);
-  const images = q.imgs || imageParts.get(partId)?.[q.imageIndex];
-  if (images) {
-    renderImages(q, parent, images, frameWidth);
-    return;
-  }
-  const status = document.createElement('div');
-  status.className = 'image-load image-placeholder';
-  status.setAttribute('role', 'status');
-  status.textContent = 'Φόρτωση θέματος…';
-  if (parent.id === 'question') {
-    const height = questionRatios.get(q)?.reduce((total, ratio) => total + ratio, 0);
-    if (height) {
-      status.style.aspectRatio = String(frameWidth / 100 / height);
-      status.style.marginBottom = `${q.pages.length * 9 + 20}px`;
+function showStudyQuestion(q, parent, answers = true) {
+  const pending = showQuestion(pack, q, parent, { answers, zoom: openImage });
+  const stem = parent.firstChild;
+  pending.catch(() => {
+    if (parent.firstChild !== stem) return;
+    for (const diagram of parent.querySelectorAll('.diagram-group')) {
+      if (!diagram.childElementCount) {
+        diagram.append(' ', makeButton('Επανάληψη', () => {
+          if (answers) showStudyQuestion(q, parent);
+          else render();
+        }));
+      }
     }
-  }
-  parent.replaceChildren(status);
-  questionImages(item, q).then(images => {
-    if (parent.firstChild !== status) return;
-    renderImages(q, parent, images, frameWidth);
-  }).catch(() => {
-    if (parent.firstChild !== status) return;
-    status.classList.remove('image-placeholder');
-    status.removeAttribute('style');
-    status.textContent = 'Το θέμα δεν φορτώθηκε. Χρειάζεται σύνδεση ή αποθηκευμένη ειδικότητα.';
-    status.append(makeButton('Επανάληψη', () => pics(q, parent)));
   });
-}
-
-function renderImages(q, parent, images, frameWidth) {
-  const scale = 100 / frameWidth;
-  parent.replaceChildren();
-  images.forEach((src, index) => {
-    const img = document.createElement('img');
-    img.className = 'questionimg';
-    img.src = src;
-    img.alt = `Ερώτηση ${q.n} · ${group(q)}, σελίδα ${q.pages[index]}`;
-    const ratio = questionRatios.get(q)?.[index];
-    if (ratio) {
-      img.width = 2048;
-      img.height = Math.round(ratio * 2048);
-    }
-    img.decoding = 'async';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'image-open';
-    button.setAttribute('aria-label', 'Μεγέθυνση: ' + img.alt);
-    if (scale > 1) button.style.setProperty('--question-image-width', `${scale * 100}%`);
-    button.append(img);
-    button.onclick = () => openImage(img, scale);
-    parent.append(button);
-  });
-  const hint = document.createElement('div');
-  hint.className = 'image-hint';
-  hint.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></svg> Πάτησε την εικόνα για μεγέθυνση';
-  parent.append(hint);
 }
 function makeButton(text,fn,selected=false){const b=document.createElement('button');b.type='button';b.textContent=text;b.classList.toggle('selected',selected);if(arguments.length>2)b.setAttribute('aria-pressed',String(selected));b.onclick=fn;return b}
 function vibe(){if(data.settings.haptic&&navigator.vibrate)navigator.vibrate(12)}function immediate(s){return ['study','mistakes','bookmarks'].includes(s.mode)}
-function render(){const s=session();if(!s||page!=='exam')return;const q=question();$('session-label').textContent=modes[s.mode];$('qtitle').textContent=`Ερώτηση ${s.idx+1}/${s.ids.length} · ${group(q)}`;$('type').textContent=kind(q);$('points').textContent=s.mode==='exam'?`Μέγιστο ${max(q)} ${max(q)===1?'μονάδα':'μονάδες'}`:topics[q.topic];$('pause-note').textContent=s.mode==='exam'?'Ο χρόνος της εξέτασης συνεχίζει.':'Η συνεδρία αποθηκεύεται στη συσκευή.';$('prev').disabled=s.idx===0;$('next').disabled=false;$('next').textContent=s.idx===s.ids.length-1?'Ολοκλήρωση →':'Επόμενη →';$('flag').setAttribute('aria-pressed',String(s.flags.includes(s.idx)));$('bookmark').setAttribute('aria-pressed',String(data.bookmarks.includes(key(q))));$('bookmark').textContent=data.bookmarks.includes(key(q))?'★ Αποθηκευμένη':'☆ Αποθήκευση';pics(q,$('question'));renderAnswers();nav();tick()}
+function render(){const s=session();if(!s||page!=='exam')return;const q=question();$('session-label').textContent=modes[s.mode];$('qtitle').textContent=`Ερώτηση ${s.idx+1}/${s.ids.length} · ${group(q)}`;$('type').textContent=kind(q);$('points').textContent=s.mode==='exam'?`Μέγιστο ${max(q)} ${max(q)===1?'μονάδα':'μονάδες'}`:topics[q.topic];$('pause-note').textContent=s.mode==='exam'?'Ο χρόνος της εξέτασης συνεχίζει.':'Η συνεδρία αποθηκεύεται στη συσκευή.';$('prev').disabled=s.idx===0;$('next').disabled=false;$('next').textContent=s.idx===s.ids.length-1?'Ολοκλήρωση →':'Επόμενη →';$('flag').setAttribute('aria-pressed',String(s.flags.includes(s.idx)));$('bookmark').setAttribute('aria-pressed',String(data.bookmarks.includes(key(q))));$('bookmark').textContent=data.bookmarks.includes(key(q))?'★ Αποθηκευμένη':'☆ Αποθήκευση';$('paper-exam').hidden=!q.figures?.length;showStudyQuestion(q,$('question'),false);renderAnswers();nav();tick()}
 function updateAnswer(a){const s=session();if(!s||s.checked[s.idx])return;s.answers[s.idx]=a;vibe();save();renderAnswers();nav();if(immediate(s)&&question().t!=='match'&&question().c.length===1&&a.length)checkAnswer()}
 function renderAnswers() {
   const s = session(), q = question(), selected = s.answers[s.idx], locked = s.checked[s.idx];
@@ -213,18 +167,25 @@ function renderAnswers() {
   container.replaceChildren();
   if (q.t === 'match') {
     const labels = matchLabels(q);
+    const heading = document.createElement('h3');
+    heading.className = 'matching-heading';
+    heading.textContent = 'Στήλη 1';
+    container.append(heading);
     for (let i=0; i<labels.length; i++) {
       const row = document.createElement('div');
       row.className = 'match';
-      row.classList.toggle('match-text-labels', labels[i].length > 2);
       const label = document.createElement('label');
-      label.textContent = labels[i] + ' →';
+      const statement = document.createElement('div');
+      statement.className = 'match-statement';
+      label.append(questionLabel(labels[i], q.leftText[i]));
+      statement.append(label);
+      diagramGroup(pack, q, 'left:' + i, statement, openImage).catch(() => {});
       label.htmlFor = 'pair' + i;
       if (q.multi) {
         const group = document.createElement('div');
         group.className = 'match-options';
         group.setAttribute('role', 'group');
-        group.setAttribute('aria-label', 'Αντιστοιχίσεις για ' + labels[i]);
+        group.setAttribute('aria-label', 'Αντιστοιχίσεις για ' + labels[i] + ' ' + q.leftText[i]);
         for (let choice=1; choice<=q.o; choice++) {
           const current = selected[i] || [];
           const selectedValue = current.includes(choice);
@@ -239,15 +200,15 @@ function renderAnswers() {
           button.disabled = locked;
           group.append(button);
         }
-        const marker = document.createElement('span');
-        marker.textContent = label.textContent;
-        marker.setAttribute('aria-hidden', 'true');
-        row.append(marker, group);
+        row.append(statement, group);
       } else {
         const select = document.createElement('select');
         select.id = label.htmlFor;
         select.append(new Option('Επιλογή', ''));
-        for (let option=1; option<=q.o; option++) select.append(new Option(String(option), String(option)));
+        for (let option=1; option<=q.o; option++) {
+          const text = q.rightText[option - 1];
+          select.append(new Option(text ? option + ' · ' + text : 'Σχήμα ' + option, String(option)));
+        }
         select.value = selected[i] ?? '';
         select.disabled = locked;
         select.onchange = () => {
@@ -256,21 +217,44 @@ function renderAnswers() {
           updateAnswer(copy);
           $(select.id)?.focus({ preventScroll: true });
         };
-        row.append(label, select);
+        row.append(statement, select);
       }
       container.append(row);
     }
   } else {
     const row = document.createElement('div');
-    row.className = 'choices';
-    for (const value of choiceLabels(q)) {
+    row.className = q.t === 'tf' ? 'choices' : 'choices typed-choices';
+    for (const [index, value] of choiceLabels(q).entries()) {
       const selectedValue = selected.includes(value);
-      const button = makeButton(value === 'Σ' ? 'Σωστό' : value === 'Λ' ? 'Λάθος' : value, () => {
+      const text = q.t === 'tf' ? (value === 'Σ' ? 'Σωστό' : 'Λάθος') : q.optionText[index];
+      const button = makeButton(text || 'Σχήμα ' + value, () => {
         if (selectedValue) updateAnswer(selected.filter(item => item !== value));
         else updateAnswer(q.c.length === 1 ? [value] : [...selected, value]);
+        $(button.id)?.focus({ preventScroll: true });
       }, selectedValue);
+      button.classList.add('answer-choice');
+      button.id = 'choice-' + index;
       button.disabled = locked;
-      row.append(button);
+      if (q.t === 'tf') {
+        row.append(button);
+      } else {
+        const card = document.createElement('div');
+        card.className = 'choice-card';
+        button.replaceChildren(questionLabel(value, text || 'Επιλογή σχήματος'));
+        card.append(button);
+        if (q.figures?.some(figure => figure.at === 'choice:' + value)) {
+          diagramGroup(pack, q, 'choice:' + value, button).then(() => {
+            for (const [i, img] of [...button.querySelectorAll('img')].entries()) {
+              const label = i ? `Μεγέθυνση ${i + 1}` : 'Μεγέθυνση';
+              const zoomButton = makeButton(label, () => openImage(img, 1, zoomButton));
+              zoomButton.className = 'choice-zoom';
+              zoomButton.setAttribute('aria-label', 'Μεγέθυνση: ' + img.alt);
+              card.append(zoomButton);
+            }
+          }).catch(() => {});
+        }
+        row.append(card);
+      }
     }
     container.append(row);
   }
@@ -390,7 +374,7 @@ function review() {
     summary.textContent = 'Προβολή εκφώνησης';
     details.append(summary, images);
     details.ontoggle = () => {
-      if (details.open && !images.childElementCount) pics(q, images);
+      if (details.open && !images.childElementCount) showStudyQuestion(q, images);
       if (!details.open) images.replaceChildren();
     };
     const bookmark = makeButton(data.bookmarks.includes(id) ? '★ Αποθηκευμένη' : '☆ Αποθήκευση', () => {
@@ -408,7 +392,7 @@ function startPractice(){const mode=$('mode').value;let pool=shuffle(practicePoo
 function statNode(value,label){const d=document.createElement('div');d.className='stat';const b=document.createElement('b');b.textContent=value;const sp=document.createElement('span');sp.textContent=label;d.append(b,sp);return d}
 function summaryStats(){const official=data.history.filter(h=>h.mode==='exam'),rs=official.map(calculate),seen=Object.keys(data.stats).length;return {official,rs,seen,avg:rs.length?rs.reduce((a,r)=>a+r.raw,0)/rs.length:0,best:rs.length?Math.max(...rs.map(r=>r.raw)):0,pass:rs.length?100*rs.filter(r=>r.pass).length/rs.length:0}}
 function renderHome(){const s=session(),m=summaryStats();$('resume').classList.toggle('hidden',!s);$('start').classList.toggle('primary',!s);$('resume-note').hidden=!s;$('resume-note').textContent=s?`${modes[s.mode]} · ${s.answers.filter((a,i)=>complete(byId.get(s.ids[i]),a)).length}/${s.ids.length} απαντημένες`:'';$('home-stats').replaceChildren(statNode(m.official.length,'προσομοιώσεις'),statNode(m.official.length?fmt(m.avg)+'/20':'—','μέσος βαθμός'),statNode(m.official.length?fmt(m.pass)+'%':'—','επιτυχία'));$('home-coverage').value=m.seen;$('home-coverage-total').textContent=`${m.seen} / ${gradedBank.length}`;$('home-coverage-text').textContent='Θέματα με τουλάχιστον μία απάντηση';$('home-mistakes').textContent=`${bank.filter(q=>category(q)==='wrong').length} θέματα προς επανάληψη`}
-function renderBank(){const dir=$('bank-dir').value,topic=$('bank-topic').value,kindval=$('bank-kind').value,st=$('bank-state').value,n=$('bank-search').value.trim();const qs=bank.filter(q=>(dir==='all'||q.g===dir)&&(topic==='all'||q.topic===topic)&&(kindval==='all'||q.t===kindval)&&(st==='all'||(st==='saved'?data.bookmarks.includes(key(q)):category(q)===st))&&(!n||String(q.n)===n));const pages=Math.max(1,Math.ceil(qs.length/20));bankPage=Math.min(bankPage,pages-1);$('bank-count').textContent=`${qs.length} θέματα`;$('bank-page').textContent=`${bankPage+1}/${pages}`;$('bank-prev').disabled=bankPage===0;$('bank-next').disabled=bankPage+1===pages;const el=$('bank-list');el.replaceChildren();const statuses={new:'Αδιάβαστη',wrong:'Επανάληψη',learning:'Υπό εκμάθηση',mastered:'Κατακτημένη'};for(const q of qs.slice(bankPage*20,bankPage*20+20)){const d=document.createElement('details');d.className='bankitem';const sum=document.createElement('summary'),text=document.createElement('span'),sub=document.createElement('small');text.textContent=`${group(q)} · #${q.n}`;sub.className='muted';sub.textContent=`${topics[q.topic]} · ${kind(q)}`;text.append(sub);const badge=document.createElement('small');badge.className='statuspill';badge.textContent=(q.ungraded?'Ελλιπής λύση':statuses[category(q)])+(data.bookmarks.includes(key(q))?' ★':'');sum.append(text,badge);const body=document.createElement('div');d.append(sum,body);d.ontoggle=()=>{if(!d.open){body.replaceChildren();return}if(body.childElementCount)return;const images=document.createElement('div');pics(q,images);const buttons=document.createElement('div');buttons.className='row bank-controls';const a=makeButton('Εμφάνιση επίσημης λύσης',()=>{answer.hidden=!answer.hidden;a.textContent=answer.hidden?'Εμφάνιση επίσημης λύσης':'Απόκρυψη λύσης'}),b=makeButton(data.bookmarks.includes(key(q))?'★ Αποθηκευμένη':'☆ Αποθήκευση',()=>{b.textContent=toggleBookmark(q)?'★ Αποθηκευμένη':'☆ Αποθήκευση';badge.textContent=(q.ungraded?'Ελλιπής λύση':statuses[category(q)])+(data.bookmarks.includes(key(q))?' ★':'')});const answer=document.createElement('div');answer.className='official';answer.hidden=true;answer.textContent=solutionText(q);buttons.append(a,b);if(!q.ungraded)buttons.append(makeButton('Εξάσκηση θέματος',()=>newSession('study',[q])));body.append(images,buttons,answer)};el.append(d)}if(!qs.length)el.textContent='Δεν βρέθηκαν θέματα με αυτά τα φίλτρα.'}
+function renderBank(){const dir=$('bank-dir').value,topic=$('bank-topic').value,kindval=$('bank-kind').value,st=$('bank-state').value,n=$('bank-search').value.trim();const qs=bank.filter(q=>(dir==='all'||q.g===dir)&&(topic==='all'||q.topic===topic)&&(kindval==='all'||q.t===kindval)&&(st==='all'||(st==='saved'?data.bookmarks.includes(key(q)):category(q)===st))&&(!n||String(q.n)===n));const pages=Math.max(1,Math.ceil(qs.length/20));bankPage=Math.min(bankPage,pages-1);$('bank-count').textContent=`${qs.length} θέματα`;$('bank-page').textContent=`${bankPage+1}/${pages}`;$('bank-prev').disabled=bankPage===0;$('bank-next').disabled=bankPage+1===pages;const el=$('bank-list');el.replaceChildren();const statuses={new:'Αδιάβαστη',wrong:'Επανάληψη',learning:'Υπό εκμάθηση',mastered:'Κατακτημένη'};for(const q of qs.slice(bankPage*20,bankPage*20+20)){const d=document.createElement('details');d.className='bankitem';const sum=document.createElement('summary'),text=document.createElement('span'),sub=document.createElement('small');text.textContent=`${group(q)} · #${q.n}`;sub.className='muted';sub.textContent=`${topics[q.topic]} · ${kind(q)}`;text.append(sub);const badge=document.createElement('small');badge.className='statuspill';badge.textContent=(q.ungraded?'Ελλιπής λύση':statuses[category(q)])+(data.bookmarks.includes(key(q))?' ★':'');sum.append(text,badge);const body=document.createElement('div');d.append(sum,body);d.ontoggle=()=>{if(!d.open){body.replaceChildren();return}if(body.childElementCount)return;const images=document.createElement('div');showStudyQuestion(q,images);const buttons=document.createElement('div');buttons.className='row bank-controls';const a=makeButton('Εμφάνιση επίσημης λύσης',()=>{answer.hidden=!answer.hidden;a.textContent=answer.hidden?'Εμφάνιση επίσημης λύσης':'Απόκρυψη λύσης'}),b=makeButton(data.bookmarks.includes(key(q))?'★ Αποθηκευμένη':'☆ Αποθήκευση',()=>{b.textContent=toggleBookmark(q)?'★ Αποθηκευμένη':'☆ Αποθήκευση';badge.textContent=(q.ungraded?'Ελλιπής λύση':statuses[category(q)])+(data.bookmarks.includes(key(q))?' ★':'')});const answer=document.createElement('div');answer.className='official';answer.hidden=true;answer.textContent=solutionText(q);buttons.append(a,b);if(!q.ungraded)buttons.append(makeButton('Εξάσκηση θέματος',()=>newSession('study',[q])));body.append(images,buttons,answer)};el.append(d)}if(!qs.length)el.textContent='Δεν βρέθηκαν θέματα με αυτά τα φίλτρα.'}
 function renderStats(){const m=summaryStats();$('stats-metrics').replaceChildren(statNode(m.official.length,'προσομοιώσεις'),statNode(m.official.length?fmt(m.avg)+'/20':'—','μέσος βαθμός'),statNode(m.official.length?fmt(m.best)+'/20':'—','καλύτερος βαθμός'),statNode(m.official.length?fmt(m.pass)+'%':'—','επιτυχία'),statNode(`${m.seen}/${gradedBank.length}`,'κάλυψη'),statNode(data.history.length,'συνεδρίες στο ιστορικό'),statNode(data.bookmarks.length,'αποθηκευμένα'),statNode(bank.filter(q=>category(q)==='wrong').length,'προς επανάληψη'));const values=m.rs.slice(0,20).reverse().map(r=>r.raw);if(!values.length)$('chart').textContent='Δεν υπάρχει ακόμη ολοκληρωμένη προσομοίωση.';else{const x=i=>36+(values.length===1?150:300*i/(values.length-1)),y=v=>146-v*6.5;const pts=values.map((v,i)=>`${x(i)},${y(v)}`).join(' ');$('chart').innerHTML=`<svg class="chart-svg" viewBox="0 0 350 174" role="img" aria-label="Βαθμολογία ${values.map(fmt).join(', ')}">${[0,5,10,15,20].map(v=>`<line x1="36" x2="336" y1="${y(v)}" y2="${y(v)}" stroke="${v===10?'var(--accent)':'var(--chart-grid)'}" stroke-dasharray="${v===10?'4 4':'0'}"/><text x="26" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--quiet)">${v}</text>`).join('')}<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--accent)"><title>${fmt(v)}/20</title></circle>`).join('')}<text x="36" y="166" fill="var(--quiet)" font-size="10">Παλαιότερη</text><text x="336" y="166" text-anchor="end" fill="var(--quiet)" font-size="10">Νεότερη</text></svg>`}const ms=$('mastery');ms.replaceChildren();const bar=document.createElement('div');bar.className='mastery-bar';ms.append(bar);for(const [st,label,color] of [['mastered','Κατακτημένες','var(--mastered)'],['learning','Υπό εκμάθηση','var(--learning)'],['wrong','Προς επανάληψη','var(--practice-errors)'],['new','Αδιάβαστες','var(--unseen)']]){const n=gradedBank.filter(q=>category(q)===st).length,seg=document.createElement('div');seg.style.width=100*n/gradedBank.length+'%';seg.style.background=color;bar.append(seg);const row=document.createElement('div');row.className='mastery-row';const l=document.createElement('span'),dot=document.createElement('i');dot.className='dot';dot.style.background=color;l.append(dot,label);const b=document.createElement('b');b.textContent=n;row.append(l,b);ms.append(row)}const ts=$('topic-stats');ts.replaceChildren();for(const [k,l] of Object.entries(topics)){const qs=gradedBank.filter(q=>q.topic===k);if(!qs.length)continue;const n=qs.filter(q=>data.stats[key(q)]).length,row=document.createElement('div');row.className='topic-row';const label=document.createElement('span');label.textContent=l;const pr=document.createElement('progress');pr.max=qs.length;pr.value=n;const v=document.createElement('span');v.textContent=`${n}/${qs.length}`;row.append(label,pr,v);ts.append(row)}const h=$('history');h.replaceChildren();for(const s of data.history){const r=calculate(s),row=document.createElement('div');row.className='history-item';const text=document.createElement('div'),b=document.createElement('strong'),sub=document.createElement('span');b.textContent=`${modes[s.mode]} · ${fmt(r.raw)}/20`;sub.className='muted';sub.textContent=new Date(s.ended).toLocaleString('el-GR')+` · ${r.full}/${s.ids.length}`;text.append(b,sub);row.append(text,makeButton('Προβολή',()=>showResult(s)));h.append(row)}if(!h.childElementCount)h.textContent='Δεν υπάρχει ιστορικό ακόμη.'}
 function applySettings(){const s=data.settings;$('paper-original').checked=s.paper;$('paper-exam').setAttribute('aria-pressed',String(s.paper));$('paper-exam').textContent=s.paper?(document.documentElement.dataset.theme==='light'?'Χρώματα θέματος':'Σκούρο PDF'):'Αρχικά χρώματα PDF';$('image-size').value=s.large?'large':'normal';$('low-effects').checked=s.low;$('haptic').checked=s.haptic;document.body.classList.toggle('large-images',s.large);document.body.classList.toggle('low-effects',s.low)}
 for(const id of ['mode','amount','direction','topic','kind'])$(id).onchange=practiceCount;
@@ -416,12 +400,12 @@ for(const id of ['bank-dir','bank-topic','bank-kind','bank-state','bank-search']
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>route(b.dataset.page));document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{$('mode').value=b.dataset.mode;route('practice')});$('start').onclick=startExam;$('resume').onclick=resume;$('start-practice').onclick=startPractice;$('prev').onclick=()=>go(session().idx-1);$('next').onclick=()=>{const s=session();if(s.idx===s.ids.length-1)finish();else go(s.idx+1)};$('clear').onclick=()=>updateAnswer(blank(question()));$('submit').onclick=()=>finish();$('check-answer').onclick=checkAnswer;$('flag').onclick=toggleFlag;$('bookmark').onclick=bookmarkCurrent;$('pause').onclick=$('pause-top').onclick=()=>{save();show('home');$('resume').focus()};$('paper-exam').onclick=()=>{data.settings.paper=!data.settings.paper;applySettings();save()};$('homebutton').onclick=()=>show('home');$('restart').onclick=()=>{if(result?.mode==='exam')startExam();else{$('mode').value=result?.mode||'study';show('practice')}};$('wrongonly').onchange=review;
 for(const [id,k] of [['paper-original','paper'],['image-size','large'],['low-effects','low'],['haptic','haptic']])$(id).onchange=()=>{data.settings[k]=id==='image-size'?$(id).value==='large':$(id).checked;applySettings();save()};$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else notice('Η πλήρης οθόνη δεν υποστηρίζεται σε αυτόν τον browser.')}catch(e){notice('Η πλήρης οθόνη δεν είναι διαθέσιμη.')}};
 $('export').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='exetasis-'+pack.id+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('import').onclick=()=>$('import-file').click();$('import-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>5000000)throw Error('Το αρχείο είναι πολύ μεγάλο.');const imported=validate(JSON.parse(await f.text()));if(confirm('Αντικατάσταση όλων των τοπικών δεδομένων με το αντίγραφο;')){data=imported;save();applySettings();show(homePage());notice('Η πρόοδος εισήχθη.');tick()}}catch(err){notice('Αποτυχία εισαγωγής: '+err.message)}finally{e.target.value=''}};$('reset').onclick=()=>{if(confirm('Να διαγραφούν οριστικά η πρόοδος, το ιστορικό και η αποθηκευμένη συνεδρία;')){data=fresh();save();applySettings();show(homePage());notice('Τα τοπικά δεδομένα διαγράφηκαν.')}};
-document.addEventListener('keydown',e=>{if(page!=='exam'||!session()||viewer.open||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;const s=session(),q=question();if(e.key==='ArrowLeft'){e.preventDefault();go(s.idx-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(s.idx+1)}else if(e.key.toLowerCase()==='f')toggleFlag();else if(e.key.toLowerCase()==='b')bookmarkCurrent();else if(/^[1-9]$/.test(e.key)&&q.t!=='match'&&!s.checked[s.idx]){const b=$('answers').querySelectorAll('.choices button')[Number(e.key)-1];if(b)b.click()}});
+document.addEventListener('keydown',e=>{if(page!=='exam'||!session()||viewer.open||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;const s=session(),q=question();if(e.key==='ArrowLeft'){e.preventDefault();go(s.idx-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(s.idx+1)}else if(e.key.toLowerCase()==='f')toggleFlag();else if(e.key.toLowerCase()==='b')bookmarkCurrent();else if(/^[1-9]$/.test(e.key)&&q.t!=='match'&&!s.checked[s.idx]){const b=$('answers').querySelectorAll('.answer-choice')[Number(e.key)-1];if(b)b.click()}});
 const viewer=$('image-viewer'),stage=$('viewer-stage'),viewerImage=$('viewer-image');let zoom=1,previousImageButton=null;
 function applyZoom(next,center=true){const oldWidth=viewerImage.getBoundingClientRect().width||1,oldHeight=viewerImage.getBoundingClientRect().height||1;const cx=(stage.scrollLeft+stage.clientWidth/2)/oldWidth,cy=(stage.scrollTop+stage.clientHeight/2)/oldHeight;zoom=Math.max(1,Math.min(4,next));const fit=Math.max(1,stage.clientWidth-12);viewerImage.style.width=(fit*zoom)+'px';$('zoom-level').textContent=Math.round(zoom*100)+'%';$('zoom-out').disabled=zoom<=1;$('zoom-in').disabled=zoom>=4;if(center&&zoom>1){stage.scrollLeft=cx*viewerImage.getBoundingClientRect().width-stage.clientWidth/2;stage.scrollTop=cy*viewerImage.getBoundingClientRect().height-stage.clientHeight/2}else{stage.scrollLeft=0;stage.scrollTop=0}}
-function openImage(img, scale) {
+function openImage(img, scale, trigger = img.parentElement) {
   if (viewer.open) return;
-  previousImageButton = img.parentElement;
+  previousImageButton = trigger;
   viewerImage.src = img.src;
   viewerImage.alt = img.alt;
   $('viewer-title').textContent = img.alt;
