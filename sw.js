@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 const prefix = 'exetasis-' + scope + '-';
 const legacyPrefix = 'eoppep-v2-' + scope + '-';
-const cacheName = prefix + 'v6.0-picker-angled-blueprint';
+const cacheName = prefix + 'v6.0-specialty-topics';
 const contentCacheName = prefix + 'question-parts-v6.0';
 const legacyCaches = ['v4.1-11be33c596d23e', 'v4.0-804244124eb260'].map(version => prefix + version);
 const packIds = new Set([
@@ -23,8 +23,11 @@ const extraUrls = new Set([...extraPages].flatMap(([page, scripts]) => [page, ..
 const artFile = id => id === 'hvac' ? 'hvac-cover.png' : `art/${id}.png`;
 const artUrls = new Set([...packIds].map(id => urlFor(artFile(id))));
 artUrls.add(urlFor('art/specialty-tools.webp'));
+const revisedTopics = new Set(['gas', 'jewelry']);
+const bankPath = id => `typed-packs/${id}.js`;
+const bankFile = id => bankPath(id) + (revisedTopics.has(id) ? '?topics=1' : '');
 const partsFor = id => Array.from({ length: 5 }, (_, i) => `typed-packs/${id}-${i + 1}.js`);
-const filesFor = id => [`typed-packs/${id}.js`, ...partsFor(id)];
+const filesFor = id => [bankFile(id), ...partsFor(id)];
 
 async function findLegacy(url) {
   for (const name of legacyCaches) {
@@ -67,6 +70,14 @@ self.addEventListener('install', event => {
     const cache = await caches.open(cacheName);
     const reload = url => new Request(url, { cache: 'reload' });
     await cache.addAll([...shellUrls].map(reload));
+    // Keep already downloaded packs ready when their topic assignments change.
+    const packCache = await caches.open(contentCacheName);
+    await Promise.all([...revisedTopics].map(async id => {
+      const current = urlFor(bankFile(id));
+      if (await packCache.match(urlFor(bankPath(id))) && !await packCache.match(current)) {
+        await packCache.add(reload(current));
+      }
+    }));
     // Refresh optional pages that were available offline in the previous release.
     await Promise.all([...extraPages].map(async ([page, scripts]) => {
       if (await caches.match(urlFor(page))) {
